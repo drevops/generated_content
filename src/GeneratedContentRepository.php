@@ -478,19 +478,19 @@ class GeneratedContentRepository implements ContainerInjectionInterface {
       $this->entities = $this->loadEntities();
     }
 
-    if ($entity_type) {
-      if (isset($this->entities[$entity_type])) {
-        if ($bundle) {
-          return $this->entities[$entity_type][$bundle] ?? [];
-        }
+    if (!$entity_type) {
+      return $this->entities;
+    }
 
-        return $this->entities[$entity_type];
-      }
-
+    if (!isset($this->entities[$entity_type])) {
       return [];
     }
 
-    return $this->entities;
+    if (!$bundle) {
+      return $this->entities[$entity_type];
+    }
+
+    return $this->entities[$entity_type][$bundle] ?? [];
   }
 
   /**
