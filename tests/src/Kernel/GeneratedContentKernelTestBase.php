@@ -12,8 +12,6 @@ use Drupal\Tests\generated_content\Traits\GeneratedContentTestUserTrait;
 use Drupal\Tests\user\Traits\UserCreationTrait;
 
 /**
- * Class GeneratedContentKernelTestBase.
- *
  * Base class for all kernel test cases.
  */
 abstract class GeneratedContentKernelTestBase extends KernelTestBase {

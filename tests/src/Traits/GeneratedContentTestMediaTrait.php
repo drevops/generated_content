@@ -7,8 +7,6 @@ namespace Drupal\Tests\generated_content\Traits;
 use Drupal\Tests\media\Traits\MediaTypeCreationTrait;
 
 /**
- * Trait GeneratedContentTestMediaTrait.
- *
  * Trait with media-related helpers.
  *
  * @package Drupal\generated_content\Tests

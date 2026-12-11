@@ -99,7 +99,7 @@ class GeneratedContentCommandsTest extends GeneratedContentUnitTestBase {
       $this->assertSame(75, $total);
     }
 
-    // Cumulative count is 50 then 100 in the current implementation.
+    // Cumulative count is 50 then 100.
     $this->assertSame(50, $array['operations'][0][1][4]);
     $this->assertSame(100, $array['operations'][1][1][4]);
   }

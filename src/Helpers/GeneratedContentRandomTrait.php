@@ -7,8 +7,6 @@ namespace Drupal\generated_content\Helpers;
 use Drupal\Component\Utility\Random;
 
 /**
- * Class GeneratedContentRandomTrait.
- *
  * Random content generators.
  *
  * @package Drupal\generated_content

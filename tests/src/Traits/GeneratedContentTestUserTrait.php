@@ -7,8 +7,6 @@ namespace Drupal\Tests\generated_content\Traits;
 use Drupal\Tests\user\Traits\UserCreationTrait;
 
 /**
- * Trait GeneratedContentTestUserTrait.
- *
  * Trait with user-related helpers.
  *
  * @package Drupal\generated_content\Tests

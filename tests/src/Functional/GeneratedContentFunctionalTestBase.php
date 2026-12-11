@@ -9,8 +9,6 @@ use Drupal\Tests\generated_content\Traits\GeneratedContentTestMockTrait;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
- * Class GeneratedContentFunctionalTestBase.
- *
  * Base class for functional tests.
  */
 abstract class GeneratedContentFunctionalTestBase extends BrowserTestBase {

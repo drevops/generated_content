@@ -8,8 +8,6 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * Class GeneratedContentExampleUnitTest.
- *
  * Example test case class.
  *
  * @group generated_content

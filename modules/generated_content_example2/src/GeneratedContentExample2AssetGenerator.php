@@ -7,8 +7,6 @@ namespace Drupal\generated_content_example2;
 use Drupal\generated_content\Helpers\GeneratedContentAssetGenerator;
 
 /**
- * Class GeneratedContentExample2AssetGenerator.
- *
  * Example of the extending of the asset generator with a custom generator.
  *
  * @package Drupal\generated_content

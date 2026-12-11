@@ -7,8 +7,6 @@ namespace Drupal\Tests\generated_content\Traits;
 use Drupal\taxonomy\Entity\Vocabulary;
 
 /**
- * Trait GeneratedContentTestTermTrait.
- *
  * Trait with term-related helpers.
  *
  * @package Drupal\generated_content\Tests

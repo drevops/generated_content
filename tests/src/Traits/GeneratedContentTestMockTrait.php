@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Drupal\Tests\generated_content\Traits;
 
 /**
- * Trait GeneratedContentTestHelperTrait.
- *
  * Helper trait for tests.
  *
  * @package Drupal\generated_content\Tests

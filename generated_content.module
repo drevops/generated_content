@@ -59,9 +59,8 @@ function generated_content_modules_installed($modules, $is_syncing): void {
   $generated_content_modules[] = 'generated_content';
   $generated_content_modules = array_unique($generated_content_modules);
 
-  // Create generated content only if the repository is empty. This allows
-  // to avoid duplication of generated content on every run of the
-  // persistent operations.
+  // Create content only into an empty repository, so repeated runs of
+  // persistent operations do not duplicate it.
   if (!array_intersect($modules, $generated_content_modules) || !$repository->isEmpty()) {
     return;
   }
