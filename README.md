@@ -47,22 +47,16 @@ Drupal.org module page: https://www.drupal.org/project/generated_content
 
 ## How it works
 
-1. The module uses Drupal's plugin system to discover content generators.
-   Each generator is a PHP class with a `#[GeneratedContent]` attribute in
-   your module's `src/Plugin/GeneratedContent/` directory.
-2. The module provides a helper (singleton) class to generate random and static
-   content. It also supports extending this class in your custom module to
-   enhance with your site-specific generation helpers.
-3. Generated content entities are tracked in the Repository so that they could
-   be referenced from other generated entities (e.g., generated Articles
-   using generated Tags).
-4. Content can be generated from UI `/admin/config/development/generated-content`
-   or through a Drush command `drush generated-content:create-content {entity_type} {bundle}`.
-5. Content can also be generated on module install if `GENERATED_CONTENT_CREATE`
-   environment variable is set to `1`.
-   Generation can be further filtered by specified types in `GENERATED_CONTENT_ITEMS`
-   environment variable as a comma-separated list of `{entity_type}-{bundle}`
-   values:
+1. Each content generator is a plugin: a PHP class in your module's `src/Plugin/GeneratedContent/` directory with a `#[GeneratedContent]` attribute. The attribute names the entity type and bundle the generator creates.
+2. A helper class generates random and static content for your generators. You can extend it with helpers for your own site.
+3. The module tracks generated entities in a repository, so a generator can reference entities from an earlier one, such as Articles that use generated Tags.
+4. To generate content from the UI, open `/admin/config/development/generated-content`. The page needs the `generate content` permission. Select the generators to run, or select none to run all of them, then click **Generate**, **Delete** or **Regenerate**. **Delete** and **Regenerate** remove only tracked entities.
+5. To generate content with Drush, pass the entity type, the bundle and a total:
+
+       drush generated-content:create-content {entity_type} {bundle} {total}
+
+   The generator decides how many entities it creates. The command runs the generator once per 50 items of `{total}`, rounded up, so a `{total}` of 120 runs it 3 times.
+6. To generate content when a module is installed, set the `GENERATED_CONTENT_CREATE` environment variable to `1`. Generation runs when the installed module provides generators, or is Generated Content itself. It runs only while no generated content is tracked yet, and skips installs during configuration synchronization. To run only some generators, list them in the `GENERATED_CONTENT_ITEMS` environment variable as comma-separated `{entity_type}-{bundle}` values:
 
        # Generate all items in my_module module when it is enabled.
        GENERATED_CONTENT_CREATE=1 drush pm-enable my_module
@@ -70,28 +64,19 @@ Drupal.org module page: https://www.drupal.org/project/generated_content
        # Generate only selected items in my_module module when it is enabled.
        GENERATED_CONTENT_CREATE=1 GENERATED_CONTENT_ITEMS=media-image,taxonomy_term-tags,node-page drush pm-enable my_module
 
-See test [example module 1](modules/generated_content_example1) and [test example module 2](modules/generated_content_example2) for extensive examples.
+See [example module 1](modules/generated_content_example1) and [example module 2](modules/generated_content_example2) for extensive examples.
 
-The module supports `hook_generated_content_plugin_alter()` to alter plugin
-definitions at runtime.
+The module supports `hook_generated_content_plugin_alter()` to alter plugin definitions at runtime.
+
+With the [Config Filter](https://www.drupal.org/project/config_filter) module enabled, configuration exports leave `generated_content` out of the module list in `core.extension`. The [Config Ignore](https://www.drupal.org/project/config_ignore) module ignores the same entry.
 
 ## Difference with Devel Generate
 
-Devel Generate and Generated Content are two different tools for creating
-content in Drupal. Devel Generate is mainly used for generating random dummy
-content, users, and taxonomy terms for testing and development. It allows you to
-specify how many and what types of entities to create, but the content is
-random.
+Devel Generate and Generated Content create content in different ways. Devel Generate creates random placeholder content, users and taxonomy terms for testing and development. You set how many entities of each type it creates, and their content is random.
 
-On the other hand, Generated Content is for creating specific sets of content
-based on predefined settings. It is useful for ensuring the same content is
-produced each time, which is helpful for tasks like Visual Regression testing
-where consistency is key. Unlike Devel Generate, which is more about quick,
-random content, Generated Content is about having control and reproducibility
-for structured content setups.
+Generated Content creates the specific content your generators define, and produces the same content on every run. That consistency matters for tasks such as Visual Regression testing.
 
-Generated Content does not provide any generators itself, but it allows you to
-create your own generators and provides a harness to run them.
+Generated Content runs the generators you write. The example modules show how to write them.
 
 ## Example to generate Tags
 
@@ -140,17 +125,34 @@ class TaxonomyTermTags extends GeneratedContentPluginBase {
 }
 ```
 
+## Generator attribute
+
+The `#[GeneratedContent]` attribute takes these parameters:
+
+| Parameter | Required | Default | Description |
+|---|---|---|---|
+| `id` | Yes | None | Plugin ID of the generator. |
+| `entity_type` | Yes | None | Entity type the generator creates, such as `node`. |
+| `bundle` | Yes | None | Bundle the generator creates, such as `page`. |
+| `weight` | No | `0` | Run order. Generators with a lower weight run first. |
+| `tracking` | No | `TRUE` | If `TRUE`, the module records the generated entities in its tracking table. If `FALSE`, it keeps them in memory for the current run only, so **Delete** and **Regenerate** leave them in place. |
+| `label` | No | None | Label of the generator. |
+| `helper` | No | `GeneratedContentHelper` | Helper class that `$this->helper` returns. The class extends `GeneratedContentHelper`. |
+
+Write 1 generator per entity type and bundle. When 2 generators share both, only 1 of them runs.
+
 ## Generation helper
 
-Generation helper class `GeneratedContentHelper` is a Singleton class which
-provides:
+`GeneratedContentHelper` is a singleton class. It provides:
 
-1. Random non-Drupal scalar values generation.
-2. Static non-Drupal scalar values generation.
-3. Random asset generator (files of different types).
-4. Static asset generator (files from pre-defined assets).
-5. Random Drupal entity values generation.
-6. Static Drupal entity values generation.
+1. Random and static scalar values, such as sentences, names, paragraphs, rich text, dates, email addresses and URLs.
+2. Random and static files of different types, generated on the fly or copied from bundled assets.
+3. Random and static picks from the generated users, nodes, terms, media items and files.
+4. Random picks from existing entities that the module didn't generate.
+5. Random and static picks from the allowed values of a list field.
+6. Taxonomy term trees and menu link trees built from nested arrays.
+7. Token replacement in strings.
+8. Variations: sets of field values for creating many nodes in bulk.
 
 ### Extending generation helper
 
@@ -158,24 +160,18 @@ See example of class extension: [`modules/generated_content_example2/src/Generat
 
 See example of class usage: [`modules/generated_content_example2/src/Plugin/GeneratedContent/NodeArticle.php`](modules/generated_content_example2/src/Plugin/GeneratedContent/NodeArticle.php)
 
+To add asset types, replace the `generated_content.asset_generator` service with a subclass of `GeneratedContentAssetGenerator`, as [`modules/generated_content_example2/src/GeneratedContentExample2ServiceProvider.php`](modules/generated_content_example2/src/GeneratedContentExample2ServiceProvider.php) shows.
+
 ## Random vs Static content
 
-Sometimes, it is sufficient to simply populate entities with random content
-to make the site look "not empty". Depending on your deployment strategy (if
-you are enabling content generation modules on every deployment on top of the
-fresh database), this may change the content on every deployment.
+Random content fills entities so the site looks populated. If your deployments enable the generator modules on a fresh database each time, random content changes on every deployment.
 
-However, there are times when all generated content can still be a "placeholder"
-content, but it should be "static" between deployments, so that all content and
-it's aliases would not change. This is specifically important for Visual
-Regression testing during a release: the tool can compare generated pages with
-known aliases in 2 environments and report differences, if any.
+Static content stays the same between deployments, so every page and its alias stay the same too. Visual Regression testing during a release depends on this: the tool compares pages with known aliases in 2 environments and reports the differences.
 
 ## Roadmap
 
 1. Add more random and static generators.
-2. Add tests for existing random and static generators.
-3. [Suggest yours](https://www.drupal.org/project/issues/generated_content).
+2. [Suggest yours](https://www.drupal.org/project/issues/generated_content).
 
 ## Contributing
 

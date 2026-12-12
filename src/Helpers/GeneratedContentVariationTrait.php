@@ -7,8 +7,6 @@ namespace Drupal\generated_content\Helpers;
 use Drupal\node\Entity\Node;
 
 /**
- * Trait GeneratedContentVariationTrait.
- *
  * Handle all variation helpers in one place.
  *
  * Variations allow to provide sets of data to be then passed to field converter
@@ -106,15 +104,13 @@ trait GeneratedContentVariationTrait {
   public static function variationFetchAll(string $callback_prefix, ?string $path = NULL): array {
     $variations = [];
 
-    // If path was provided - include all files from it.
     if ($path) {
-      // Check path to variation files.
       if (!file_exists($path) || !is_dir($path)) {
         throw new \Exception(sprintf('Variation directory path "%s" does not exist.', $path));
       }
 
-      // Include all variation files. It is a good idea to prefix files with
-      // sequential numbers to predict loading order.
+      // Sequential number prefixes on files make the loading order
+      // predictable.
       $files = glob($path . DIRECTORY_SEPARATOR . '*.inc');
       if ($files) {
         foreach ($files as $filename) {
@@ -123,13 +119,11 @@ trait GeneratedContentVariationTrait {
       }
     }
 
-    // Find all callbacks, excluding post-process callback.
     $postprocess_callback = $callback_prefix . 'post_process';
     $functions = get_defined_functions();
     $functions = $functions['user'];
     $callbacks = array_filter($functions, fn(string $value): bool => str_starts_with($value, $callback_prefix) && $value !== $postprocess_callback);
 
-    // Collect variations from callbacks.
     foreach ($callbacks as $function) {
       if (is_callable($function)) {
         $return = call_user_func($function);
@@ -139,8 +133,8 @@ trait GeneratedContentVariationTrait {
       }
     }
 
-    // Call post-processing callback, if exists. It is a good idea to place it
-    // into common helper file that will be required first (e.g. 01.helper.inc).
+    // The post-process callback belongs in a helper file that loads first,
+    // such as 01.helper.inc.
     if (is_callable($postprocess_callback)) {
       $variations = call_user_func($postprocess_callback, $variations);
     }
@@ -172,10 +166,8 @@ trait GeneratedContentVariationTrait {
       'moderation_state' => $variation['status'] ? 'published' : 'draft',
     ]);
 
-    // Process variation using a post-processor, if defined.
-    // Post-processors should do at least 2 checks for every field:
-    // - the field in variation was proved,
-    // - the Drupal field exists on the entity.
+    // Post-processors check, for every field, that the variation provides it
+    // and that the field exists on the entity.
     if ($postprocess_callback && is_callable($postprocess_callback)) {
       call_user_func($postprocess_callback, $node, $variation, $variation_idx);
     }

@@ -8,8 +8,6 @@ use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\Core\DependencyInjection\ServiceProviderBase;
 
 /**
- * Class GeneratedContentExample2ServiceProvider.
- *
  * Example of asset generator service replacement with an extending class.
  *
  * @package Drupal\generated_content_example2

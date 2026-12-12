@@ -47,29 +47,35 @@ function generated_content_config_ignore_settings_alter(array &$settings): void 
  */
 function generated_content_modules_installed($modules, $is_syncing): void {
   // Generate content when modules with hook implementations are enabled.
-  if (getenv('GENERATED_CONTENT_CREATE') && !$is_syncing) {
-    $repository = GeneratedContentRepository::getInstance();
-    $info = $repository->getInfo();
-
-    $generated_content_modules = array_map(fn(array $v) => $v['#module'], $info);
-
-    $generated_content_modules[] = 'generated_content';
-    $generated_content_modules = array_unique($generated_content_modules);
-
-    // Create generated content only if the repository is empty. This allows
-    // to avoid duplication of generated content on every run of the
-    // persistent operations.
-    if (array_intersect($modules, $generated_content_modules) && $repository->isEmpty()) {
-      \Drupal::service('generated_content.logger')->log(sprintf('Started creation of generated content from modules: %s.', implode(', ', $generated_content_modules)));
-      $items = [];
-      $items_env = getenv('GENERATED_CONTENT_ITEMS');
-      if (is_string($items_env) && $items_env !== '') {
-        $items = _generated_content_parse_cli_items($items_env);
-      }
-      $repository->createEntities($items);
-      \Drupal::service('generated_content.logger')->log('Finished creation of generated content.');
-    }
+  if (!getenv('GENERATED_CONTENT_CREATE') || $is_syncing) {
+    return;
   }
+
+  $repository = GeneratedContentRepository::getInstance();
+  $info = $repository->getInfo();
+
+  $generated_content_modules = array_map(fn(array $v) => $v['#module'], $info);
+
+  $generated_content_modules[] = 'generated_content';
+  $generated_content_modules = array_unique($generated_content_modules);
+
+  // Create content only into an empty repository, so repeated runs of
+  // persistent operations do not duplicate it.
+  if (!array_intersect($modules, $generated_content_modules) || !$repository->isEmpty()) {
+    return;
+  }
+
+  \Drupal::service('generated_content.logger')->log(sprintf('Started creation of generated content from modules: %s.', implode(', ', $generated_content_modules)));
+
+  $items = [];
+  $items_env = getenv('GENERATED_CONTENT_ITEMS');
+
+  if (is_string($items_env) && $items_env !== '') {
+    $items = _generated_content_parse_cli_items($items_env);
+  }
+
+  $repository->createEntities($items);
+  \Drupal::service('generated_content.logger')->log('Finished creation of generated content.');
 }
 
 /**

@@ -13,8 +13,6 @@ use Drupal\generated_content\GeneratedContentRepository;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
- * Class GeneratedContentForm.
- *
  * Admin form to provision generated-content items.
  *
  * @package Drupal\generated_content\Form

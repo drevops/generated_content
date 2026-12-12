@@ -19,8 +19,6 @@ use Psr\Log\LogLevel;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
- * Class GeneratedContentRepository.
- *
  * Repository class to manage generated content items.
  *
  * @package \Drupal\generated_content
@@ -200,7 +198,6 @@ class GeneratedContentRepository implements ContainerInjectionInterface {
 
     $total = 0;
     foreach ($info as $item) {
-      // Filter-out any items that have not been provided in the filter.
       if ($filter !== [] && empty($filter[$item['entity_type']][$item['bundle']])) {
         continue;
       }
@@ -262,7 +259,6 @@ class GeneratedContentRepository implements ContainerInjectionInterface {
       $this->removeSingle($item);
     }
 
-    // Reload entities.
     $this->entities = $this->loadEntities();
 
     $this->clearCaches();
@@ -385,7 +381,6 @@ class GeneratedContentRepository implements ContainerInjectionInterface {
       ->execute()
       ->fetchAll(FetchAs::Associative);
 
-    // Collect all entity ids.
     foreach ($data as $item) {
       $result[$item['entity_type']][$item['bundle']][$item['entity_id']] = $item['entity_id'];
     }
@@ -394,7 +389,6 @@ class GeneratedContentRepository implements ContainerInjectionInterface {
       return $result;
     }
 
-    // Traverse trough results and load entities.
     $entity_type_manager = $this->entityTypeManager;
     foreach ($result as $entity_type_id => $bundles) {
       foreach ($bundles as $bundle_id => $entity_ids) {
@@ -461,12 +455,12 @@ class GeneratedContentRepository implements ContainerInjectionInterface {
   }
 
   /**
-   * Ger generated content entities.
+   * Get generated content entities.
    *
    * @param string|null $entity_type
    *   Entity type ID, eg. node or taxonomy_term.
    * @param string|null $bundle
-   *   Bundle, eg. Page, lading_page.
+   *   Bundle, eg. page, landing_page.
    * @param bool $reset
    *   Flag to reset internal cache.
    *
@@ -478,19 +472,19 @@ class GeneratedContentRepository implements ContainerInjectionInterface {
       $this->entities = $this->loadEntities();
     }
 
-    if ($entity_type) {
-      if (isset($this->entities[$entity_type])) {
-        if ($bundle) {
-          return $this->entities[$entity_type][$bundle] ?? [];
-        }
+    if (!$entity_type) {
+      return $this->entities;
+    }
 
-        return $this->entities[$entity_type];
-      }
-
+    if (!isset($this->entities[$entity_type])) {
       return [];
     }
 
-    return $this->entities;
+    if (!$bundle) {
+      return $this->entities[$entity_type];
+    }
+
+    return $this->entities[$entity_type][$bundle] ?? [];
   }
 
   /**

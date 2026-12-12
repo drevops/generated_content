@@ -12,8 +12,6 @@ use Drupal\file\FileInterface;
 use Drupal\file\FileRepositoryInterface;
 
 /**
- * Class GeneratedContentAssetGenerator.
- *
  * The utility class for generating data.
  *
  * @package Drupal\generated_content
@@ -138,15 +136,10 @@ class GeneratedContentAssetGenerator {
    * @throws \Exception
    */
   public function generate(string $type, array $options = [], string $generation_type = self::GENERATE_TYPE_RANDOM): FileInterface {
-    // Validate options.
     $default_options = [
-      // Filename without extension.
       'filename' => $this->random->word(random_int(4, 12)),
-      // Extension without leading dot. Defaults to the type.
       'extension' => $type,
-      // Destination directory.
       'directory' => 'public://generated_content',
-      // Use existing asset instead of re-generating.
       'use_existing' => TRUE,
     ];
 
@@ -156,7 +149,6 @@ class GeneratedContentAssetGenerator {
     $filename = $options['filename'] . $extension;
     $directory = ltrim((string) $options['directory'], DIRECTORY_SEPARATOR);
 
-    // Find existing files.
     if ($options['use_existing']) {
       $file = $this->findFileByName($filename);
       if ($file instanceof FileInterface) {
@@ -168,15 +160,13 @@ class GeneratedContentAssetGenerator {
       throw new \Exception('Provided destination directory is empty.');
     }
 
-    // Route to the corresponding generator base on type.
     $generator = static::generatorMap()[$generation_type][$type] ?? NULL;
 
-    // Fallback to default generator and issue a notice. Custom generation types
-    // are expected to extend generatorMap() with own definitions.
+    // Fall back to the default generator with a notice. Custom generation
+    // types extend generatorMap() with their own definitions.
     //
-    // Note that it is not required to extend generatorMap() to produce a file
-    // of $type with a different extension (for example, .log instead .txt) -
-    // the custom file extension can be defined in $options['extension'].
+    // A different file extension for $type, such as .log instead of .txt,
+    // needs only $options['extension'], not a generatorMap() entry.
     if (is_null($generator)) {
       $generator = static::getDefaultGenerator();
       trigger_error(sprintf('Generator is not defined for "%s" generation of "%s" type in %s. Using default generator %s.',
@@ -256,15 +246,14 @@ class GeneratedContentAssetGenerator {
    */
   protected static function generatorMap(): array {
     return [
-      // Randomly generated assets - content will change for each generation.
+      // Random assets change content on each generation.
       self::GENERATE_TYPE_RANDOM => [
         self::ASSET_TYPE_PNG => [static::class, 'generatorRandomImage'],
         self::ASSET_TYPE_JPEG => [static::class, 'generatorRandomImage'],
         self::ASSET_TYPE_JPG => [static::class, 'generatorRandomImage'],
         self::ASSET_TYPE_TXT => [static::class, 'generatorContentFile'],
       ],
-      // Statically generated assets - content will be the same for each
-      // generation.
+      // Static assets keep the same content on each generation.
       self::GENERATE_TYPE_STATIC => [
         self::ASSET_TYPE_DOC => [static::class, 'generatorStaticFile'],
         self::ASSET_TYPE_DOCX => [static::class, 'generatorStaticFile'],
@@ -286,9 +275,8 @@ class GeneratedContentAssetGenerator {
    * Default generator for any undefined types.
    *
    * @return array{0: class-string<static>, 1: string}
-   *   Method reference as [class, method] tuple. The target is an instance
-   *   method invoked via $this in the caller (not a true static callable),
-   *   so the return type is declared as a tuple rather than 'callable'.
+   *   Method reference as a [class, method] tuple. The target is an instance
+   *   method and not a static callable, so the return type is a tuple.
    */
   protected static function getDefaultGenerator(): array {
     return [static::class, 'generatorContentFile'];
@@ -442,7 +430,6 @@ class GeneratedContentAssetGenerator {
    *   Temp file path or false.
    */
   protected function createTempFile(string $prefix = 'generated_content_asset') {
-    // Create a temp file to write to.
     $tmp_file = $this->fileSystem->tempnam('temporary://', $prefix);
     if (!$tmp_file) {
       throw new \RuntimeException('Unable to create a temporary file to generate a random image.');
@@ -489,7 +476,6 @@ class GeneratedContentAssetGenerator {
    *   asset files as values.
    */
   protected function loadAssets(): array {
-    // Pre-load replacement assets.
     $extensions = $this->getAssetsExtensions();
 
     $assets = [];
