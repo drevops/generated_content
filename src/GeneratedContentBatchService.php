@@ -45,29 +45,34 @@ class GeneratedContentBatchService implements ContainerInjectionInterface {
   /**
    * Batch process callback.
    *
-   * @param int $batch_id
-   *   Batch id.
    * @param string $entity_type
    *   Entity type.
    * @param string $bundle
    *   Bundle.
-   * @param int $total
-   *   Total processed.
-   * @param int $current
-   *   Current processed.
+   * @param int|null $total
+   *   Number of items to generate, or NULL to let the generator decide.
    * @param array<mixed> $context
    *   Context.
+   *
+   * @throws \InvalidArgumentException
+   *   When no generator is registered for the entity type and bundle.
    */
-  public static function processItem(int $batch_id, string $entity_type, string $bundle, int $total, int $current, array &$context): void {
+  public static function processItem(string $entity_type, string $bundle, ?int $total, array &$context): void {
     $repository = GeneratedContentRepository::getInstance();
-    $repository->createEntities([$entity_type => [$bundle => TRUE]]);
 
-    $context['message'] = strtr('Running batch "@id" for @entity_type @bundle (@current of @total).', [
-      '@id' => $batch_id,
+    $info = $repository->findInfo($entity_type, $bundle);
+    if (!is_array($info)) {
+      throw new \InvalidArgumentException(sprintf('No generator is registered for entity type "%s" and bundle "%s".', $entity_type, $bundle));
+    }
+
+    $configuration = $total === NULL ? [] : ['total' => $total];
+    $count = (int) $repository->createSingle($info, $configuration);
+
+    $context['results']['count'] = ($context['results']['count'] ?? 0) + $count;
+    $context['message'] = strtr('Created @count @entity_type @bundle items.', [
+      '@count' => $count,
       '@entity_type' => $entity_type,
       '@bundle' => $bundle,
-      '@total' => $total,
-      '@current' => $current,
     ]);
   }
 

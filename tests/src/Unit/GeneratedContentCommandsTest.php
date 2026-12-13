@@ -17,9 +17,9 @@ use Drupal\generated_content\Commands\GeneratedContentCommands;
  *
  * The createContent() entry point calls global batch_set() and
  * drush_backend_batch_process(), which can only be exercised in a
- * Functional environment. The internal BatchBuilder construction is
- * the testable surface and is covered here via the protected
- * buildBatch() method (reached through Reflection).
+ * Functional environment. The total validation and the BatchBuilder
+ * construction are the testable surface and are covered here via the
+ * protected validateTotal() and buildBatch() methods.
  *
  * @group generated_content
  *
@@ -35,73 +35,42 @@ class GeneratedContentCommandsTest extends GeneratedContentUnitTestBase {
     $logger_factory = $this->createStub(LoggerChannelFactoryInterface::class);
     $commands = new GeneratedContentCommands($logger_factory);
 
-    $this->assertSame(
-      $logger_factory,
-      $this->getProtectedProperty($commands, 'loggerChannelFactory')
-    );
+    $this->assertSame($logger_factory, self::getProtectedValue($commands, 'loggerChannelFactory'));
   }
 
   /**
-   * Tests that buildBatch() produces the expected number of operations.
+   * Tests that buildBatch() queues a single operation with the total.
    *
-   * @param int $total
+   * @param int|null $total
    *   Total items requested.
-   * @param int $expected_operations
-   *   Expected operation count in the BatchBuilder array.
    *
-   * @dataProvider dataProviderBuildBatchOperationCount
+   * @dataProvider dataProviderBuildBatchOperation
    */
-  #[DataProvider('dataProviderBuildBatchOperationCount')]
-  public function testBuildBatchOperationCount(int $total, int $expected_operations): void {
-    $array = $this->callBuildBatch('node', 'page', $total);
+  #[DataProvider('dataProviderBuildBatchOperation')]
+  public function testBuildBatchOperation(?int $total): void {
+    $array = $this->callBuildBatch('user', 'user', $total);
 
-    $this->assertCount($expected_operations, $array['operations']);
+    $this->assertCount(1, $array['operations']);
+
+    [$callback, $args] = $array['operations'][0];
+    $this->assertSame(GeneratedContentBatchService::class . '::processItem', $callback);
+    $this->assertSame(['user', 'user', $total], $args);
   }
 
   /**
-   * Data provider for testBuildBatchOperationCount().
+   * Data provider for testBuildBatchOperation().
    *
-   * Items are chunked into batches of 50. The exit condition is
-   * checked at the top of the for-loop, so total=0 produces no
-   * operations and total=50 stays at one operation.
-   *
-   * @return array<string, array<int>>
+   * @return array<string, array<int|null>>
    *   Provider data.
    */
-  public static function dataProviderBuildBatchOperationCount(): array {
+  public static function dataProviderBuildBatchOperation(): array {
     return [
-      'zero items queue zero batches' => [0, 0],
-      'one item fits in one batch' => [1, 1],
-      'forty-nine items fit in one batch' => [49, 1],
-      'fifty items fit in one batch' => [50, 1],
-      'fifty-one items need two batches' => [51, 2],
-      'one hundred items fit in two batches' => [100, 2],
-      'two hundred items need four batches' => [200, 4],
+      'no total' => [NULL],
+      'one item' => [1],
+      'fifty items' => [50],
+      'one hundred items' => [100],
+      'one thousand items' => [1000],
     ];
-  }
-
-  /**
-   * Tests the operation callback and argument shape.
-   */
-  public function testBuildBatchOperationShape(): void {
-    $array = $this->callBuildBatch('user', 'user', 75);
-
-    $this->assertCount(2, $array['operations']);
-
-    foreach ($array['operations'] as $index => $operation) {
-      [$callback, $args] = $operation;
-      $this->assertSame(GeneratedContentBatchService::class . '::processItem', $callback);
-
-      [$batch_id, $entity_type, $bundle, $total] = $args;
-      $this->assertSame($index + 1, $batch_id);
-      $this->assertSame('user', $entity_type);
-      $this->assertSame('user', $bundle);
-      $this->assertSame(75, $total);
-    }
-
-    // Cumulative count is 50 then 100.
-    $this->assertSame(50, $array['operations'][0][1][4]);
-    $this->assertSame(100, $array['operations'][1][1][4]);
   }
 
   /**
@@ -112,89 +81,75 @@ class GeneratedContentCommandsTest extends GeneratedContentUnitTestBase {
 
     $this->assertSame(GeneratedContentBatchService::class . '::processItemFinished', $array['finished']);
     $this->assertNotEmpty((string) $array['error_message']);
-    $this->assertNotEmpty((string) $array['title']);
-    $this->assertStringContainsString('node', (string) $array['title']);
-    $this->assertStringContainsString('article', (string) $array['title']);
-    $this->assertStringContainsString('10', (string) $array['title']);
-    // Total of 10 chunks into a single 50-item batch.
-    $this->assertStringContainsString('1 batches', (string) $array['title']);
+    $this->assertSame('Creating generated content for node article', (string) $array['title']);
   }
 
   /**
-   * Tests that the @batches placeholder matches the actual operation count.
+   * Tests validateTotal().
    *
-   * @param int $total
-   *   Total items.
-   * @param int $expected_batches
-   *   Expected batch count reported in the title.
+   * @param int|null $total
+   *   Total items requested.
+   * @param string|null $expected_exception
+   *   Expected exception message, or NULL when the total is valid.
    *
-   * @dataProvider dataProviderBuildBatchTitleBatchCount
+   * @dataProvider dataProviderValidateTotal
    */
-  #[DataProvider('dataProviderBuildBatchTitleBatchCount')]
-  public function testBuildBatchTitleBatchCount(int $total, int $expected_batches): void {
-    $array = $this->callBuildBatch('node', 'page', $total);
+  #[DataProvider('dataProviderValidateTotal')]
+  public function testValidateTotal(?int $total, ?string $expected_exception): void {
+    $commands = new GeneratedContentCommands($this->createStub(LoggerChannelFactoryInterface::class));
 
-    $this->assertCount($expected_batches, $array['operations']);
-    $this->assertStringContainsString(sprintf('%d batches', $expected_batches), (string) $array['title']);
+    if ($expected_exception !== NULL) {
+      $this->expectException(\InvalidArgumentException::class);
+      $this->expectExceptionMessage($expected_exception);
+    }
+
+    self::callProtectedMethod($commands, 'validateTotal', [$total]);
+
+    if ($expected_exception === NULL) {
+      $this->addToAssertionCount(1);
+    }
   }
 
   /**
-   * Data provider for testBuildBatchTitleBatchCount().
+   * Data provider for testValidateTotal().
    *
-   * @return array<string, array<int>>
+   * @return array<string, array<int|string|null>>
    *   Provider data.
    */
-  public static function dataProviderBuildBatchTitleBatchCount(): array {
-    return self::dataProviderBuildBatchOperationCount();
+  public static function dataProviderValidateTotal(): array {
+    return [
+      'no total' => [NULL, NULL],
+      'one item' => [1, NULL],
+      'many items' => [500, NULL],
+      'zero items' => [0, 'The total must be a positive integer, 0 given.'],
+      'negative items' => [-5, 'The total must be a positive integer, -5 given.'],
+    ];
   }
 
   /**
-   * Build a Commands instance, call buildBatch() via Reflection.
+   * Build a Commands instance and call buildBatch().
    *
    * @param string $entity_type
    *   Entity type.
    * @param string $bundle
    *   Bundle.
-   * @param int $total
+   * @param int|null $total
    *   Total.
    *
    * @return array<mixed>
    *   The BatchBuilder->toArray() output.
    */
-  protected function callBuildBatch(string $entity_type, string $bundle, int $total): array {
-    $logger_factory = $this->createStub(LoggerChannelFactoryInterface::class);
-    $commands = new GeneratedContentCommands($logger_factory);
+  protected function callBuildBatch(string $entity_type, string $bundle, ?int $total): array {
+    $commands = new GeneratedContentCommands($this->createStub(LoggerChannelFactoryInterface::class));
 
     $translation = $this->createStub(TranslationInterface::class);
-    $translation->method('translateString')->willReturnCallback(static fn($translatable): string => (string) $translatable->getUntranslatedString());
+    $translation->method('translateString')->willReturnCallback(static fn($translatable): string => strtr((string) $translatable->getUntranslatedString(), $translatable->getArguments()));
     $commands->setStringTranslation($translation);
 
-    $reflection = new \ReflectionClass($commands);
-    $method = $reflection->getMethod('buildBatch');
-
-    /** @var \Drupal\Core\Batch\BatchBuilder $builder */
-    $builder = $method->invoke($commands, $entity_type, $bundle, $total);
+    $builder = self::callProtectedMethod($commands, 'buildBatch', [$entity_type, $bundle, $total]);
     $this->assertInstanceOf(BatchBuilder::class, $builder);
 
     return $builder->toArray();
-  }
-
-  /**
-   * Read a protected property via Reflection.
-   *
-   * @param object $object
-   *   Target instance.
-   * @param string $property
-   *   Property name.
-   *
-   * @return mixed
-   *   The property value.
-   */
-  protected function getProtectedProperty(object $object, string $property): mixed {
-    $reflection = new \ReflectionClass($object);
-    $prop = $reflection->getProperty($property);
-
-    return $prop->getValue($object);
   }
 
 }

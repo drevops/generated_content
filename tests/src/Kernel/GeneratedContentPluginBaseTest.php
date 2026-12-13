@@ -6,6 +6,7 @@ namespace Drupal\Tests\generated_content\Kernel;
 
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Drupal\generated_content\Helpers\GeneratedContentHelper;
 use Drupal\generated_content\Plugin\GeneratedContent\GeneratedContentPluginBase;
 use Drupal\generated_content_example2\GeneratedContentExample2Helper;
@@ -14,7 +15,7 @@ use Drupal\generated_content_example2\GeneratedContentExample2Helper;
  * Tests GeneratedContentPluginBase via the example1 and example2 plugins.
  *
  * The base class methods (getEntityType, getBundle, getWeight,
- * getTracking, resolveHelper) are exercised through real plugin
+ * getTracking, getTotal, resolveHelper) are exercised through real plugin
  * instances obtained from the plugin manager. example1 plugins do
  * not declare a `helper:` attribute - they should resolve the base
  * helper; example2 plugins declare a custom helper class.
@@ -110,6 +111,44 @@ class GeneratedContentPluginBaseTest extends GeneratedContentKernelTestBase {
     $this->assertInstanceOf(GeneratedContentPluginBase::class, $plugin);
     $this->assertSame('node', $plugin->getEntityType());
     $this->assertSame('article', $plugin->getBundle());
+  }
+
+  /**
+   * Tests getTotal() reads a positive 'total' from the configuration.
+   *
+   * @param array<mixed> $configuration
+   *   Plugin configuration.
+   * @param int $expected
+   *   Expected total.
+   *
+   * @dataProvider dataProviderGetTotal
+   */
+  #[DataProvider('dataProviderGetTotal')]
+  public function testGetTotal(array $configuration, int $expected): void {
+    $plugin = $this->container->get('plugin.manager.generated_content')
+      ->createInstance('example2_taxonomy_term_tags', $configuration);
+
+    $this->assertInstanceOf(GeneratedContentPluginBase::class, $plugin);
+    $this->assertSame($expected, $plugin->getTotal(7));
+  }
+
+  /**
+   * Data provider for testGetTotal().
+   *
+   * @return array<string, array<mixed>>
+   *   Provider data.
+   */
+  public static function dataProviderGetTotal(): array {
+    return [
+      'no configuration' => [[], 7],
+      'null total' => [['total' => NULL], 7],
+      'positive total' => [['total' => 3], 3],
+      'large total' => [['total' => 1000], 1000],
+      'zero total' => [['total' => 0], 7],
+      'negative total' => [['total' => -2], 7],
+      'numeric string total' => [['total' => '5'], 7],
+      'float total' => [['total' => 2.5], 7],
+    ];
   }
 
 }

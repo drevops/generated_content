@@ -230,10 +230,13 @@ class GeneratedContentRepository implements ContainerInjectionInterface {
    *
    * @param array<mixed> $info
    *   Entity definition information.
+   * @param array<mixed> $configuration
+   *   (optional) Configuration passed to the generator plugin, such as
+   *   'total'.
    */
-  public function createSingle(array $info): ?int {
+  public function createSingle(array $info, array $configuration = []): ?int {
     /** @var \Drupal\generated_content\Plugin\GeneratedContent\GeneratedContentPluginInterface $plugin */
-    $plugin = $this->pluginManager->createInstance($info['#plugin_id']);
+    $plugin = $this->pluginManager->createInstance($info['#plugin_id'], $configuration);
     $entities = $plugin->generate();
     $this->logger->log(sprintf('Created generated content entities "%s" with bundle "%s".', $info['entity_type'], $info['bundle']));
     $this->addEntities($entities, $info['#tracking']);
