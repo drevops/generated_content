@@ -22,6 +22,7 @@ class GeneratedContentIgnoreFilter extends ConfigFilterBase {
    *
    * @phpstan-ignore-next-line
    */
+  #[\Override]
   public function filterWrite($name, array $data): array {
     if ($name === 'core.extension') {
       $excluded_modules = ['generated_content' => 'generated_content'];

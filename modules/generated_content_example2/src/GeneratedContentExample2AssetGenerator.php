@@ -21,6 +21,7 @@ class GeneratedContentExample2AssetGenerator extends GeneratedContentAssetGenera
   /**
    * {@inheritdoc}
    */
+  #[\Override]
   protected static function generatorMap(): array {
     $map = parent::generatorMap();
 
@@ -55,6 +56,7 @@ class GeneratedContentExample2AssetGenerator extends GeneratedContentAssetGenera
   /**
    * {@inheritdoc}
    */
+  #[\Override]
   protected function getAssetsDirs(): array {
     $module_path = $this->moduleExtensionList->getPath('generated_content_example2');
 
