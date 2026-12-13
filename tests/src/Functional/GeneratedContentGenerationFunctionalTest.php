@@ -249,27 +249,37 @@ class GeneratedContentGenerationFunctionalTest extends GeneratedContentFunctiona
       'totals[taxonomy_term__tags]' => '0',
     ];
     $this->submitForm($edit, '⟳ Regenerate');
-    $this->assertSession()->pageTextContains('The total for taxonomy_term tags must be 1 or more.');
+    $this->assertSession()->pageTextContains('The total for taxonomy_term tags must be a whole number of 1 or more.');
     $this->assertInfoTableItems(0, 0, 0, 0, 10, 0, 0);
 
-    // A total below 1 on a row that does not run is not validated. The page
+    // A fractional total is rejected on a row that runs.
+    $this->drupalGet('/admin/config/development/generated-content');
+    $edit = [
+      'table[taxonomy_term__tags]' => TRUE,
+      'totals[taxonomy_term__tags]' => '2.5',
+    ];
+    $this->submitForm($edit, '⟳ Regenerate');
+    $this->assertSession()->pageTextContains('The total for taxonomy_term tags must be a whole number of 1 or more.');
+    $this->assertInfoTableItems(0, 0, 0, 0, 10, 0, 0);
+
+    // An invalid total on a row that does not run is not validated. The page
     // is reloaded because the failed submission keeps the tags row selected.
     $this->drupalGet('/admin/config/development/generated-content');
     $edit = [
       'table[node__page]' => TRUE,
-      'totals[taxonomy_term__tags]' => '0',
+      'totals[taxonomy_term__tags]' => '-0.5',
     ];
     $this->submitForm($edit, '▶ Generate');
-    $this->assertSession()->pageTextNotContains('must be 1 or more');
+    $this->assertSession()->pageTextNotContains('must be a whole number');
     $this->assertInfoTableItems(0, 0, 0, 0, 10, 3, 0);
 
-    // Delete does not validate totals.
+    // Delete does not validate totals, even a value that is not a number.
     $edit = [
       'table[taxonomy_term__tags]' => TRUE,
-      'totals[taxonomy_term__tags]' => '0',
+      'totals[taxonomy_term__tags]' => 'abc',
     ];
     $this->submitForm($edit, '✖ Delete');
-    $this->assertSession()->pageTextNotContains('must be 1 or more');
+    $this->assertSession()->pageTextNotContains('must be a number');
     $this->assertInfoTableItems(0, 0, 0, 0, 0, 3, 0);
   }
 

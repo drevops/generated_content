@@ -97,9 +97,9 @@ class GeneratedContentForm extends FormBase implements ContainerInjectionInterfa
             '@bundle' => $item['bundle'],
           ]),
           '#title_display' => 'invisible',
-          // The minimum is checked in validateForm() for the rows that run, so
-          // a total on another row does not block the submission.
-          '#step' => 1,
+          // Whole-number and minimum checks run in validateForm() for the rows
+          // that run, so a total on another row does not block the submission.
+          '#step' => 'any',
           '#size' => 6,
           '#placeholder' => $this->t('Default'),
           '#parents' => ['totals', $key],
@@ -130,8 +130,10 @@ class GeneratedContentForm extends FormBase implements ContainerInjectionInterfa
         '#type' => 'submit',
         '#name' => 'delete',
         '#value' => $this->t('✖ Delete'),
-        // Delete does not use the totals, so it skips their validation.
+        // Delete does not use the totals, so it skips their validation. Core
+        // honours #limit_validation_errors only on a button with #submit.
         '#limit_validation_errors' => [['table']],
+        '#submit' => ['::submitForm'],
         '#attributes' => ['formnovalidate' => 'formnovalidate'],
       ];
 
@@ -156,9 +158,16 @@ class GeneratedContentForm extends FormBase implements ContainerInjectionInterfa
       return;
     }
 
+    $totals = (array) $form_state->getValue('totals', []);
+
     foreach ($this->collectSelectedInfo($form_state) as $key => $item) {
-      if (isset($item['#total']) && $item['#total'] < 1) {
-        $form_state->setErrorByName('totals][' . $key, $this->t('The total for @entity_type @bundle must be 1 or more.', [
+      $value = trim((string) ($totals[$key] ?? ''));
+      if (empty($item['#configurable_total']) || $value === '') {
+        continue;
+      }
+
+      if (!ctype_digit($value) || (int) $value < 1) {
+        $form_state->setErrorByName('totals][' . $key, $this->t('The total for @entity_type @bundle must be a whole number of 1 or more.', [
           '@entity_type' => $item['entity_type'],
           '@bundle' => $item['bundle'],
         ]));
@@ -208,8 +217,9 @@ class GeneratedContentForm extends FormBase implements ContainerInjectionInterfa
         continue;
       }
 
-      if (!empty($item['#configurable_total']) && is_numeric($totals[$key] ?? NULL)) {
-        $item['#total'] = (int) $totals[$key];
+      $value = trim((string) ($totals[$key] ?? ''));
+      if (!empty($item['#configurable_total']) && ctype_digit($value)) {
+        $item['#total'] = (int) $value;
       }
 
       $info[$key] = $item;
