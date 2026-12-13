@@ -119,7 +119,7 @@ Sites enable it in development, staging and visual-regression environments, not 
   - I25 The deploy job runs only after a successful `Test` run triggered by a `push` whose head repository is this repository. Enforced: `.github/workflows/deploy.yml` `jobs.deploy.if`.
   - I26 A tag deploys only when it points at the tested commit, matches `^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$` and is an ancestor of the default branch; a branch deploys only while the tested commit is still its tip. Enforced: `.github/workflows/deploy.yml` step `Deploy to Remote`.
   - I27 Every checkout sets `persist-credentials: false`, and every third-party action is pinned to a full commit SHA. Enforced: `.github/workflows/*.yml` `uses:`.
-  - I28 `drevops/eddy-tooling` is pinned to an exact version, and Renovate waits 7 days after a release before it proposes an action update. Enforced: `composer.dev.json` `require-dev`, `renovate.json` `minimumReleaseAge`.
+  - I28 Renovate waits 7 days after a release before it proposes an action update. Enforced: `renovate.json` `minimumReleaseAge`.
   - I29 The author-assignment job, which holds `pull-requests: write`, skips pull requests from forks. Enforced: `.github/workflows/assign-author.yml` `jobs.assign-author.if`.
 - sinks: `vendor/bin/eddy-deploy` pushing over SSH with `DEPLOY_SSH_KEY`; `./scripts/eddy-tooling` running `composer update` in jobs that hold `GITHUB_TOKEN` and, in the deploy job, the deploy secrets; `release-drafter` with `contents: write`; the Codecov upload with `CODECOV_TOKEN`
 
