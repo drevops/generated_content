@@ -217,7 +217,7 @@ class GeneratedContentAssetGeneratorTest extends GeneratedContentKernelTestBase 
    *
    * @param string $existing_uri
    *   URI of the managed file that exists before generation.
-   * @param string $directory
+   * @param non-empty-string $directory
    *   Value of the 'directory' option.
    * @param bool $use_existing
    *   Value of the 'use_existing' option.
