@@ -215,8 +215,10 @@ class GeneratedContentAssetGeneratorTest extends GeneratedContentKernelTestBase 
   /**
    * Tests that generate() reuses only a file at the same destination URI.
    *
-   * @param string $existing_directory
-   *   Directory of the managed file that exists before generation.
+   * @param string $existing_uri
+   *   URI of the managed file that exists before generation.
+   * @param string $directory
+   *   Value of the 'directory' option.
    * @param bool $use_existing
    *   Value of the 'use_existing' option.
    * @param bool $expected_reused
@@ -227,20 +229,21 @@ class GeneratedContentAssetGeneratorTest extends GeneratedContentKernelTestBase 
    * @dataProvider dataProviderGenerateUseExisting
    */
   #[DataProvider('dataProviderGenerateUseExisting')]
-  public function testGenerateUseExisting(string $existing_directory, bool $use_existing, bool $expected_reused): void {
+  public function testGenerateUseExisting(string $existing_uri, string $directory, bool $use_existing, bool $expected_reused): void {
     /** @var \Drupal\file\FileRepositoryInterface $file_repository */
     $file_repository = $this->container->get('file.repository');
     /** @var \Drupal\Core\File\FileSystemInterface $file_system */
     $file_system = $this->container->get('file_system');
 
+    $existing_directory = (string) $file_system->dirname($existing_uri);
     $file_system->prepareDirectory($existing_directory, $file_system::CREATE_DIRECTORY);
-    $existing = $file_repository->writeData('existing', $existing_directory . '/testfile.txt');
+    $existing = $file_repository->writeData('existing', $existing_uri);
 
     /** @var \Drupal\generated_content\Helpers\GeneratedContentAssetGenerator $generator */
     $generator = $this->container->get('generated_content.asset_generator');
 
     $file = $generator->generate(GeneratedContentAssetGenerator::ASSET_TYPE_TXT, [
-      'directory' => 'public://generated_content2',
+      'directory' => $directory,
       'filename' => 'testfile',
       'use_existing' => $use_existing,
     ]);
@@ -252,7 +255,7 @@ class GeneratedContentAssetGeneratorTest extends GeneratedContentKernelTestBase 
     }
 
     $this->assertNotSame($existing->id(), $file->id());
-    $this->assertStringStartsWith('public://generated_content2/', $file->getFileUri());
+    $this->assertStringStartsWith($directory, $file->getFileUri());
     $this->assertSame('existing', file_get_contents($existing->getFileUri()), 'Existing file content is not changed.');
   }
 
@@ -264,9 +267,11 @@ class GeneratedContentAssetGeneratorTest extends GeneratedContentKernelTestBase 
    */
   public static function dataProviderGenerateUseExisting(): array {
     return [
-      'same uri, reuse' => ['public://generated_content2', TRUE, TRUE],
-      'same uri, no reuse' => ['public://generated_content2', FALSE, FALSE],
-      'same filename in another directory' => ['public://uploads', TRUE, FALSE],
+      'same uri, reuse' => ['public://generated_content2/testfile.txt', 'public://generated_content2', TRUE, TRUE],
+      'same uri, trailing slash, reuse' => ['public://generated_content2/testfile.txt', 'public://generated_content2/', TRUE, TRUE],
+      'same uri, no reuse' => ['public://generated_content2/testfile.txt', 'public://generated_content2', FALSE, FALSE],
+      'same filename in another directory' => ['public://uploads/testfile.txt', 'public://generated_content2', TRUE, FALSE],
+      'scheme root, reuse' => ['public://testfile.txt', 'public://', TRUE, TRUE],
     ];
   }
 

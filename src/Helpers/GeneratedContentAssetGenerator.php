@@ -148,7 +148,7 @@ class GeneratedContentAssetGenerator {
     $extension = '.' . ltrim((string) $options['extension'], '.');
     $filename = $options['filename'] . $extension;
     $directory = ltrim((string) $options['directory'], DIRECTORY_SEPARATOR);
-    $uri = $directory . DIRECTORY_SEPARATOR . $filename;
+    $uri = str_ends_with($directory, '://') ? $directory . $filename : rtrim($directory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $filename;
 
     if ($options['use_existing']) {
       $file = $this->findFileByUri($uri);
