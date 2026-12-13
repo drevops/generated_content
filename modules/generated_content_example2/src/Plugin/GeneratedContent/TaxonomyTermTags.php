@@ -12,7 +12,7 @@ use Drupal\taxonomy\Entity\Term;
 /**
  * Generates taxonomy term tags entities.
  */
-#[GeneratedContent(id: 'example2_taxonomy_term_tags', entity_type: 'taxonomy_term', bundle: 'tags', weight: 12)]
+#[GeneratedContent(id: 'example2_taxonomy_term_tags', entity_type: 'taxonomy_term', bundle: 'tags', weight: 12, configurable_total: TRUE)]
 class TaxonomyTermTags extends GeneratedContentPluginBase {
 
   /**

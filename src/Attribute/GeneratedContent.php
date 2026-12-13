@@ -21,6 +21,7 @@ class GeneratedContent extends Plugin {
     public readonly bool $tracking = TRUE,
     public readonly ?TranslatableMarkup $label = NULL,
     public readonly ?string $helper = NULL,
+    public readonly bool $configurable_total = FALSE,
   ) {
     parent::__construct($id);
   }

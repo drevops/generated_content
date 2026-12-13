@@ -203,6 +203,87 @@ class GeneratedContentGenerationFunctionalTest extends GeneratedContentFunctiona
   }
 
   /**
+   * Test that the Total field sets how many items a generator creates.
+   *
+   * @throws \Behat\Mink\Exception\ElementNotFoundException
+   * @throws \Behat\Mink\Exception\ExpectationException
+   * @throws \Behat\Mink\Exception\ResponseTextException
+   */
+  public function testTotal(): void {
+    $admin = $this->createUser([], NULL, TRUE);
+
+    $this->drupalLogin($admin);
+
+    $this->drupalGet('/admin/config/development/generated-content');
+
+    // Only example2 tags declares configurable_total: TRUE.
+    $this->assertSession()->fieldExists('totals[taxonomy_term__tags]');
+    $this->assertSession()->fieldNotExists('totals[node__page]');
+    $this->assertSession()->fieldNotExists('totals[user__user]');
+
+    $edit = [
+      'table[taxonomy_term__tags]' => TRUE,
+      'totals[taxonomy_term__tags]' => '4',
+    ];
+    $this->submitForm($edit, '▶ Generate');
+    $this->assertInfoTableItems(0, 0, 0, 0, 4, 0, 0);
+
+    $edit = [
+      'table[taxonomy_term__tags]' => TRUE,
+      'totals[taxonomy_term__tags]' => '2',
+    ];
+    $this->submitForm($edit, '⟳ Regenerate');
+    $this->assertInfoTableItems(0, 0, 0, 0, 2, 0, 0);
+
+    // An empty total uses the generator default.
+    $edit = [
+      'table[taxonomy_term__tags]' => TRUE,
+      'totals[taxonomy_term__tags]' => '',
+    ];
+    $this->submitForm($edit, '⟳ Regenerate');
+    $this->assertInfoTableItems(0, 0, 0, 0, 10, 0, 0);
+
+    // A total below 1 fails validation and creates nothing.
+    $edit = [
+      'table[taxonomy_term__tags]' => TRUE,
+      'totals[taxonomy_term__tags]' => '0',
+    ];
+    $this->submitForm($edit, '⟳ Regenerate');
+    $this->assertSession()->pageTextContains('The total for taxonomy_term tags must be a whole number of 1 or more.');
+    $this->assertInfoTableItems(0, 0, 0, 0, 10, 0, 0);
+
+    // A fractional total is rejected on a row that runs.
+    $this->drupalGet('/admin/config/development/generated-content');
+    $edit = [
+      'table[taxonomy_term__tags]' => TRUE,
+      'totals[taxonomy_term__tags]' => '2.5',
+    ];
+    $this->submitForm($edit, '⟳ Regenerate');
+    $this->assertSession()->pageTextContains('The total for taxonomy_term tags must be a whole number of 1 or more.');
+    $this->assertInfoTableItems(0, 0, 0, 0, 10, 0, 0);
+
+    // An invalid total on a row that does not run is not validated. The page
+    // is reloaded because the failed submission keeps the tags row selected.
+    $this->drupalGet('/admin/config/development/generated-content');
+    $edit = [
+      'table[node__page]' => TRUE,
+      'totals[taxonomy_term__tags]' => '-0.5',
+    ];
+    $this->submitForm($edit, '▶ Generate');
+    $this->assertSession()->pageTextNotContains('must be a whole number');
+    $this->assertInfoTableItems(0, 0, 0, 0, 10, 3, 0);
+
+    // Delete does not validate totals, even a value that is not a number.
+    $edit = [
+      'table[taxonomy_term__tags]' => TRUE,
+      'totals[taxonomy_term__tags]' => 'abc',
+    ];
+    $this->submitForm($edit, '✖ Delete');
+    $this->assertSession()->pageTextNotContains('must be a number');
+    $this->assertInfoTableItems(0, 0, 0, 0, 0, 3, 0);
+  }
+
+  /**
    * Test that buttons process all items when nothing is selected.
    *
    * @throws \Drupal\Core\Entity\EntityStorageException

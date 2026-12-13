@@ -50,7 +50,7 @@ Drupal.org module page: https://www.drupal.org/project/generated_content
 1. Each content generator is a plugin: a PHP class in your module's `src/Plugin/GeneratedContent/` directory with a `#[GeneratedContent]` attribute. The attribute names the entity type and bundle the generator creates.
 2. A helper class generates random and static content for your generators. You can extend it with helpers for your own site.
 3. The module tracks generated entities in a repository, so a generator can reference entities from an earlier one, such as Articles that use generated Tags.
-4. To generate content from the UI, open `/admin/config/development/generated-content`. The page needs the `generate content` permission. Select the generators to run, or select none to run all of them, then click **Generate**, **Delete** or **Regenerate**. **Delete** and **Regenerate** remove only tracked entities.
+4. To generate content from the UI, open `/admin/config/development/generated-content`. The page needs the `generate content` permission. Select the generators to run, or select none to run all of them, then click **Generate**, **Delete** or **Regenerate**. **Delete** and **Regenerate** remove only tracked entities. A generator with `configurable_total: TRUE` in its attribute gets a **Total** field. **Generate** and **Regenerate** pass the value to the generator, which reads it with `$this->getTotal($default)`.
 5. To generate content with Drush, pass the entity type, the bundle and an optional total:
 
        drush generated-content:create-content {entity_type} {bundle} [{total}]
@@ -92,7 +92,7 @@ use Drupal\generated_content\Attribute\GeneratedContent;
 use Drupal\generated_content\Plugin\GeneratedContent\GeneratedContentPluginBase;
 use Drupal\taxonomy\Entity\Term;
 
-#[GeneratedContent(id: 'my_module_taxonomy_term_tags', entity_type: 'taxonomy_term', bundle: 'tags', weight: 12)]
+#[GeneratedContent(id: 'my_module_taxonomy_term_tags', entity_type: 'taxonomy_term', bundle: 'tags', weight: 12, configurable_total: TRUE)]
 class TaxonomyTermTags extends GeneratedContentPluginBase {
 
   public function generate(): array {
@@ -138,6 +138,7 @@ The `#[GeneratedContent]` attribute takes these parameters:
 | `tracking` | No | `TRUE` | If `TRUE`, the module records the generated entities in its tracking table. If `FALSE`, it keeps them in memory for the current run only, so **Delete** and **Regenerate** leave them in place. |
 | `label` | No | None | Label of the generator. |
 | `helper` | No | `GeneratedContentHelper` | Helper class that `$this->helper` returns. The class extends `GeneratedContentHelper`. |
+| `configurable_total` | No | `FALSE` | If `TRUE`, the generation page shows a **Total** field for the generator. Set it only when `generate()` calls `$this->getTotal()`. |
 
 Write 1 generator per entity type and bundle. When 2 generators share both, only 1 of them runs.
 

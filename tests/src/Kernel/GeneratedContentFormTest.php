@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\Core\Form\FormState;
+use Drupal\Core\Render\Element;
 use Drupal\generated_content\Form\GeneratedContentForm;
 use Drupal\generated_content\GeneratedContentRepository;
 
@@ -65,8 +66,10 @@ class GeneratedContentFormTest extends GeneratedContentKernelTestBase {
     $built = $form->buildForm($form_array, $form_state);
 
     $this->assertArrayHasKey('table', $built);
-    $this->assertSame('tableselect', $built['table']['#type']);
-    $this->assertSame([], $built['table']['#options']);
+    $this->assertSame('table', $built['table']['#type']);
+    $this->assertTrue($built['table']['#tableselect']);
+    $this->assertSame([], Element::children($built['table']));
+    $this->assertArrayNotHasKey('totals_description', $built);
     $this->assertArrayNotHasKey('generate', $built);
     $this->assertArrayNotHasKey('delete', $built);
     $this->assertArrayNotHasKey('regenerate', $built);
@@ -98,7 +101,11 @@ class GeneratedContentFormTest extends GeneratedContentKernelTestBase {
     $built = $form->buildForm($form_array, $form_state);
 
     $this->assertArrayHasKey('table', $built);
-    $this->assertCount(1, $built['table']['#options']);
+    $this->assertSame(['user__user'], Element::children($built['table']));
+    $this->assertSame('2', $built['table']['user__user']['count']['#markup']);
+    $this->assertSame('', $built['table']['user__user']['total']['#markup']);
+    $this->assertArrayNotHasKey('totals_description', $built);
+    $this->assertArrayNotHasKey('#attached', $built);
     $this->assertArrayHasKey('actions_description', $built);
     $this->assertArrayHasKey('generate', $built);
     $this->assertArrayHasKey('delete', $built);
@@ -106,6 +113,202 @@ class GeneratedContentFormTest extends GeneratedContentKernelTestBase {
     $this->assertSame('generate', $built['generate']['#name']);
     $this->assertSame('delete', $built['delete']['#name']);
     $this->assertSame('regenerate', $built['regenerate']['#name']);
+  }
+
+  /**
+   * Tests buildForm() adds a Total field only for configurable generators.
+   */
+  public function testBuildFormConfigurableTotal(): void {
+    $repository = $this->createStub(GeneratedContentRepository::class);
+    $repository->method('getInfo')->willReturn([
+      'taxonomy_term__tags' => self::infoItem('taxonomy_term', 'tags', TRUE),
+      'user__user' => self::infoItem('user', 'user', FALSE),
+    ]);
+    $repository->method('getEntities')->willReturn([]);
+
+    $form = new GeneratedContentForm($repository);
+    $form->setStringTranslation($this->container->get('string_translation'));
+
+    $form_array = [];
+    $built = $form->buildForm($form_array, new FormState());
+
+    $total = $built['table']['taxonomy_term__tags']['total'];
+    $this->assertSame('number', $total['#type']);
+    $this->assertArrayNotHasKey('#min', $total);
+    $this->assertSame('any', $total['#step']);
+    $this->assertSame(['totals', 'taxonomy_term__tags'], $total['#parents']);
+    $this->assertSame(['generated-content-total'], $total['#attributes']['class']);
+    $this->assertContains('generated_content/admin', $built['#attached']['library']);
+    $this->assertSame('Total for taxonomy_term tags', (string) $total['#title']);
+
+    $this->assertSame('', $built['table']['user__user']['total']['#markup']);
+    $this->assertArrayHasKey('totals_description', $built);
+
+    $this->assertSame([['table']], $built['delete']['#limit_validation_errors']);
+    $this->assertSame(['::submitForm'], $built['delete']['#submit']);
+    $this->assertSame('formnovalidate', $built['delete']['#attributes']['formnovalidate']);
+    $this->assertArrayNotHasKey('#limit_validation_errors', $built['generate']);
+    $this->assertArrayNotHasKey('#limit_validation_errors', $built['regenerate']);
+  }
+
+  /**
+   * Tests validateForm() rejects totals below 1 only for rows that run.
+   *
+   * @param string $button
+   *   Triggering button name.
+   * @param array<string, string|int> $selected
+   *   Selected rows, keyed by row key.
+   * @param array<string, string> $totals
+   *   Submitted totals, keyed by row key.
+   * @param string[] $expected_errors
+   *   Expected error element names.
+   *
+   * @dataProvider dataProviderValidateForm
+   */
+  #[DataProvider('dataProviderValidateForm')]
+  public function testValidateForm(string $button, array $selected, array $totals, array $expected_errors): void {
+    $repository = $this->createStub(GeneratedContentRepository::class);
+    $repository->method('getInfo')->willReturn([
+      'taxonomy_term__tags' => self::infoItem('taxonomy_term', 'tags', TRUE),
+      'node__page' => self::infoItem('node', 'page', TRUE),
+      'user__user' => self::infoItem('user', 'user', FALSE),
+    ]);
+
+    $form = new GeneratedContentForm($repository);
+    $form->setStringTranslation($this->container->get('string_translation'));
+
+    $form_state = new FormState();
+    $form_state->setValue('table', $selected);
+    $form_state->setValue('totals', $totals);
+    $form_state->setTriggeringElement(['#name' => $button]);
+
+    $form_array = [];
+    $form->validateForm($form_array, $form_state);
+
+    $this->assertSame($expected_errors, array_keys($form_state->getErrors()));
+
+    foreach ($form_state->getErrors() as $error) {
+      $this->assertStringContainsString('must be a whole number of 1 or more', (string) $error);
+    }
+  }
+
+  /**
+   * Data provider for testValidateForm().
+   *
+   * @return array<string, array<mixed>>
+   *   Provider data.
+   */
+  public static function dataProviderValidateForm(): array {
+    return [
+      'valid total' => ['generate', ['taxonomy_term__tags' => 'taxonomy_term__tags'], ['taxonomy_term__tags' => '5'], []],
+      'empty total' => ['generate', ['taxonomy_term__tags' => 'taxonomy_term__tags'], ['taxonomy_term__tags' => ''], []],
+      'zero total on a selected row' => ['generate', ['taxonomy_term__tags' => 'taxonomy_term__tags'], ['taxonomy_term__tags' => '0'], ['totals][taxonomy_term__tags']],
+      'negative total on regenerate' => ['regenerate', ['taxonomy_term__tags' => 'taxonomy_term__tags'], ['taxonomy_term__tags' => '-2'], ['totals][taxonomy_term__tags']],
+      'fractional total on a selected row' => ['generate', ['taxonomy_term__tags' => 'taxonomy_term__tags'], ['taxonomy_term__tags' => '2.5'], ['totals][taxonomy_term__tags']],
+      'non-numeric total on a selected row' => ['generate', ['taxonomy_term__tags' => 'taxonomy_term__tags'], ['taxonomy_term__tags' => 'abc'], ['totals][taxonomy_term__tags']],
+      'total with surrounding spaces' => ['generate', ['taxonomy_term__tags' => 'taxonomy_term__tags'], ['taxonomy_term__tags' => ' 4 '], []],
+      'fractional total on an unselected row' => ['generate', ['node__page' => 'node__page', 'taxonomy_term__tags' => 0], ['taxonomy_term__tags' => '-0.5', 'node__page' => '3'], []],
+      'zero total on an unselected row' => ['generate', ['node__page' => 'node__page', 'taxonomy_term__tags' => 0], ['taxonomy_term__tags' => '0', 'node__page' => '3'], []],
+      'zero totals with no selection' => ['generate', [], ['taxonomy_term__tags' => '0', 'node__page' => '0'], ['totals][taxonomy_term__tags', 'totals][node__page']],
+      'zero total on a non-configurable row' => ['generate', ['user__user' => 'user__user'], ['user__user' => '0'], []],
+      'zero total on delete' => ['delete', ['taxonomy_term__tags' => 'taxonomy_term__tags'], ['taxonomy_term__tags' => '0'], []],
+    ];
+  }
+
+  /**
+   * Tests submitForm() passes totals only for configurable generators.
+   *
+   * @param string $button
+   *   Triggering button name.
+   * @param non-empty-string $expected_method
+   *   Repository method that must be invoked.
+   * @param array<string, string> $selected
+   *   Selected rows, keyed by row key.
+   * @param array<string, string> $totals
+   *   Submitted totals, keyed by row key.
+   * @param array<string, int|null> $expected
+   *   Expected '#total' per queued item, keyed by row key, in queue order.
+   *
+   * @dataProvider dataProviderSubmitFormTotals
+   */
+  #[DataProvider('dataProviderSubmitFormTotals')]
+  public function testSubmitFormTotals(string $button, string $expected_method, array $selected, array $totals, array $expected): void {
+    $repository = $this->createMock(GeneratedContentRepository::class);
+    $repository->method('getInfo')->willReturn([
+      'taxonomy_term__tags' => self::infoItem('taxonomy_term', 'tags', TRUE),
+      'user__user' => self::infoItem('user', 'user', FALSE),
+    ]);
+
+    $queued = NULL;
+    $repository->expects($this->once())
+      ->method($expected_method)
+      ->willReturnCallback(static function (array $info) use (&$queued): void {
+        $queued = $info;
+      });
+
+    $form = new GeneratedContentForm($repository);
+
+    $form_state = new FormState();
+    $form_state->setValue('table', $selected);
+    $form_state->setValue('totals', $totals);
+    $form_state->setTriggeringElement(['#name' => $button]);
+
+    $form_array = [];
+    $form->submitForm($form_array, $form_state);
+
+    $this->assertIsArray($queued);
+    $actual = [];
+    foreach ($queued as $item) {
+      $actual[$item['entity_type'] . '__' . $item['bundle']] = $item['#total'] ?? NULL;
+    }
+    $this->assertSame($expected, $actual);
+  }
+
+  /**
+   * Data provider for testSubmitFormTotals().
+   *
+   * @return array<string, array<mixed>>
+   *   Provider data.
+   */
+  public static function dataProviderSubmitFormTotals(): array {
+    return [
+      'total set on a configurable row' => [
+        'generate', 'createBatch',
+        ['taxonomy_term__tags' => 'taxonomy_term__tags', 'user__user' => 0],
+        ['taxonomy_term__tags' => '5'],
+        ['taxonomy_term__tags' => 5],
+      ],
+      'empty total uses the generator default' => [
+        'generate', 'createBatch',
+        ['taxonomy_term__tags' => 'taxonomy_term__tags'],
+        ['taxonomy_term__tags' => ''],
+        ['taxonomy_term__tags' => NULL],
+      ],
+      'total on a non-configurable row is ignored' => [
+        'generate', 'createBatch',
+        ['user__user' => 'user__user'],
+        ['user__user' => '5'],
+        ['user__user' => NULL],
+      ],
+      'no selection applies totals to all rows' => [
+        'generate', 'createBatch',
+        [],
+        ['taxonomy_term__tags' => '7'],
+        ['taxonomy_term__tags' => 7, 'user__user' => NULL],
+      ],
+      'regenerate passes totals' => [
+        'regenerate', 'regenerateBatch',
+        ['taxonomy_term__tags' => 'taxonomy_term__tags'],
+        ['taxonomy_term__tags' => '3'],
+        ['taxonomy_term__tags' => 3],
+      ],
+      'missing totals value' => [
+        'delete', 'removeBatch',
+        ['taxonomy_term__tags' => 'taxonomy_term__tags'],
+        [],
+        ['taxonomy_term__tags' => NULL],
+      ],
+    ];
   }
 
   /**
@@ -215,6 +418,31 @@ class GeneratedContentFormTest extends GeneratedContentKernelTestBase {
       'taxonomy term entity-only renders entity label' => ['taxonomy_term', NULL, 'taxonomy_term'],
       'user collection link' => ['user', NULL, 'user'],
       'unknown entity type passes through' => ['custom', NULL, 'custom'],
+    ];
+  }
+
+  /**
+   * Build an info item as GeneratedContentRepository::getInfo() returns it.
+   *
+   * @param string $entity_type
+   *   Entity type.
+   * @param string $bundle
+   *   Bundle.
+   * @param bool $configurable_total
+   *   Whether the generator accepts a total.
+   *
+   * @return array<string, mixed>
+   *   Info item.
+   */
+  protected static function infoItem(string $entity_type, string $bundle, bool $configurable_total): array {
+    return [
+      'entity_type' => $entity_type,
+      'bundle' => $bundle,
+      '#weight' => 1,
+      '#tracking' => TRUE,
+      '#configurable_total' => $configurable_total,
+      '#module' => 'test',
+      '#plugin_id' => 'test_' . $bundle,
     ];
   }
 

@@ -1,0 +1,20 @@
+/**
+ * @file
+ * Styles for the generated content admin page.
+ */
+
+/*
+ * Fit 3 digits plus the horizontal padding, border and spinner. Admin themes
+ * set 'width: 100%' on table cell inputs with ID-level specificity, so only
+ * '!important' overrides it.
+ */
+.generated-content-total {
+  box-sizing: border-box;
+  width: calc(3ch + 2 * (var(--input-padding-horizontal, 1rem) + var(--input-border-size, 1px)) + 1.5em) !important;
+}
+
+/* WebKit shows the spinner only on hover or focus. */
+.generated-content-total::-webkit-inner-spin-button,
+.generated-content-total::-webkit-outer-spin-button {
+  opacity: 1;
+}
