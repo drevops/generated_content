@@ -94,7 +94,8 @@ class GeneratedContentForm extends FormBase implements ContainerInjectionInterfa
           '#type' => 'number',
           '#title' => $this->t('Total for @entity_type @bundle', ['@entity_type' => $item['entity_type'], '@bundle' => $item['bundle']]),
           '#title_display' => 'invisible',
-          '#min' => 1,
+          // The minimum is checked in validateForm() for the rows that run, so
+          // a total on another row does not block the submission.
           '#step' => 1,
           '#size' => 6,
           '#placeholder' => $this->t('Default'),
@@ -126,6 +127,9 @@ class GeneratedContentForm extends FormBase implements ContainerInjectionInterfa
         '#type' => 'submit',
         '#name' => 'delete',
         '#value' => $this->t('✖ Delete'),
+        // Delete does not use the totals, so it skips their validation.
+        '#limit_validation_errors' => [['table']],
+        '#attributes' => ['formnovalidate' => 'formnovalidate'],
       ];
 
       $form['regenerate'] = [
@@ -143,23 +147,29 @@ class GeneratedContentForm extends FormBase implements ContainerInjectionInterfa
    *
    * @phpstan-ignore-next-line
    */
-  public function submitForm(array &$form, FormStateInterface $form_state): void {
-    $selected = array_filter((array) $form_state->getValue('table'));
-    $totals = (array) $form_state->getValue('totals', []);
-
-    // getInfo() is sorted by weight, so the batch runs in weight order.
-    $info = [];
-    foreach ($this->repository->getInfo() as $key => $item) {
-      if ($selected !== [] && empty($selected[$key])) {
-        continue;
-      }
-
-      if (!empty($item['#configurable_total']) && is_numeric($totals[$key] ?? NULL)) {
-        $item['#total'] = (int) $totals[$key];
-      }
-
-      $info[] = $item;
+  public function validateForm(array &$form, FormStateInterface $form_state): void {
+    $button_name = $form_state->getTriggeringElement()['#name'] ?? NULL;
+    if (!in_array($button_name, ['generate', 'regenerate'], TRUE)) {
+      return;
     }
+
+    foreach ($this->collectSelectedInfo($form_state) as $key => $item) {
+      if (isset($item['#total']) && $item['#total'] < 1) {
+        $form_state->setErrorByName('totals][' . $key, $this->t('The total for @entity_type @bundle must be 1 or more.', [
+          '@entity_type' => $item['entity_type'],
+          '@bundle' => $item['bundle'],
+        ]));
+      }
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * @phpstan-ignore-next-line
+   */
+  public function submitForm(array &$form, FormStateInterface $form_state): void {
+    $info = array_values($this->collectSelectedInfo($form_state));
 
     $triggering_element = $form_state->getTriggeringElement();
     $button_name = $triggering_element['#name'];
@@ -172,6 +182,37 @@ class GeneratedContentForm extends FormBase implements ContainerInjectionInterfa
     elseif ($button_name === 'regenerate') {
       $this->repository->regenerateBatch($info);
     }
+  }
+
+  /**
+   * Collect the info items to process, with their submitted totals.
+   *
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   The form state.
+   *
+   * @return array<string, array<mixed>>
+   *   Info items keyed by row key, in weight order. All items are returned
+   *   when no row is selected. Items of generators with a configurable total
+   *   carry the submitted value in '#total'.
+   */
+  protected function collectSelectedInfo(FormStateInterface $form_state): array {
+    $selected = array_filter((array) $form_state->getValue('table'));
+    $totals = (array) $form_state->getValue('totals', []);
+
+    $info = [];
+    foreach ($this->repository->getInfo() as $key => $item) {
+      if ($selected !== [] && empty($selected[$key])) {
+        continue;
+      }
+
+      if (!empty($item['#configurable_total']) && is_numeric($totals[$key] ?? NULL)) {
+        $item['#total'] = (int) $totals[$key];
+      }
+
+      $info[$key] = $item;
+    }
+
+    return $info;
   }
 
   /**

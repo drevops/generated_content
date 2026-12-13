@@ -133,13 +133,78 @@ class GeneratedContentFormTest extends GeneratedContentKernelTestBase {
 
     $total = $built['table']['taxonomy_term__tags']['total'];
     $this->assertSame('number', $total['#type']);
-    $this->assertSame(1, $total['#min']);
+    $this->assertArrayNotHasKey('#min', $total);
     $this->assertSame(1, $total['#step']);
     $this->assertSame(['totals', 'taxonomy_term__tags'], $total['#parents']);
     $this->assertSame('Total for taxonomy_term tags', (string) $total['#title']);
 
     $this->assertSame('', $built['table']['user__user']['total']['#markup']);
     $this->assertArrayHasKey('totals_description', $built);
+
+    $this->assertSame([['table']], $built['delete']['#limit_validation_errors']);
+    $this->assertSame('formnovalidate', $built['delete']['#attributes']['formnovalidate']);
+    $this->assertArrayNotHasKey('#limit_validation_errors', $built['generate']);
+    $this->assertArrayNotHasKey('#limit_validation_errors', $built['regenerate']);
+  }
+
+  /**
+   * Tests validateForm() rejects totals below 1 only for rows that run.
+   *
+   * @param string $button
+   *   Triggering button name.
+   * @param array<string, string|int> $selected
+   *   Selected rows, keyed by row key.
+   * @param array<string, string> $totals
+   *   Submitted totals, keyed by row key.
+   * @param string[] $expected_errors
+   *   Expected error element names.
+   *
+   * @dataProvider dataProviderValidateForm
+   */
+  #[DataProvider('dataProviderValidateForm')]
+  public function testValidateForm(string $button, array $selected, array $totals, array $expected_errors): void {
+    $repository = $this->createStub(GeneratedContentRepository::class);
+    $repository->method('getInfo')->willReturn([
+      'taxonomy_term__tags' => self::infoItem('taxonomy_term', 'tags', TRUE),
+      'node__page' => self::infoItem('node', 'page', TRUE),
+      'user__user' => self::infoItem('user', 'user', FALSE),
+    ]);
+
+    $form = new GeneratedContentForm($repository);
+    $form->setStringTranslation($this->container->get('string_translation'));
+
+    $form_state = new FormState();
+    $form_state->setValue('table', $selected);
+    $form_state->setValue('totals', $totals);
+    $form_state->setTriggeringElement(['#name' => $button]);
+
+    $form_array = [];
+    $form->validateForm($form_array, $form_state);
+
+    $this->assertSame($expected_errors, array_keys($form_state->getErrors()));
+
+    foreach ($form_state->getErrors() as $error) {
+      $this->assertStringContainsString('must be 1 or more', (string) $error);
+    }
+  }
+
+  /**
+   * Data provider for testValidateForm().
+   *
+   * @return array<string, array<mixed>>
+   *   Provider data.
+   */
+  public static function dataProviderValidateForm(): array {
+    return [
+      'valid total' => ['generate', ['taxonomy_term__tags' => 'taxonomy_term__tags'], ['taxonomy_term__tags' => '5'], []],
+      'empty total' => ['generate', ['taxonomy_term__tags' => 'taxonomy_term__tags'], ['taxonomy_term__tags' => ''], []],
+      'zero total on a selected row' => ['generate', ['taxonomy_term__tags' => 'taxonomy_term__tags'], ['taxonomy_term__tags' => '0'], ['totals][taxonomy_term__tags']],
+      'negative total on regenerate' => ['regenerate', ['taxonomy_term__tags' => 'taxonomy_term__tags'], ['taxonomy_term__tags' => '-2'], ['totals][taxonomy_term__tags']],
+      'zero total on an unselected row' => ['generate', ['node__page' => 'node__page', 'taxonomy_term__tags' => 0], ['taxonomy_term__tags' => '0', 'node__page' => '3'], []],
+      'zero totals with no selection' => ['generate', [], ['taxonomy_term__tags' => '0', 'node__page' => '0'], ['totals][taxonomy_term__tags', 'totals][node__page']],
+      'zero total on a non-configurable row' => ['generate', ['user__user' => 'user__user'], ['user__user' => '0'], []],
+      'zero total on delete' => ['delete', ['taxonomy_term__tags' => 'taxonomy_term__tags'], ['taxonomy_term__tags' => '0'], []],
+    ];
   }
 
   /**

@@ -249,8 +249,28 @@ class GeneratedContentGenerationFunctionalTest extends GeneratedContentFunctiona
       'totals[taxonomy_term__tags]' => '0',
     ];
     $this->submitForm($edit, '⟳ Regenerate');
-    $this->assertSession()->pageTextContains('must be higher than or equal to 1');
+    $this->assertSession()->pageTextContains('The total for taxonomy_term tags must be 1 or more.');
     $this->assertInfoTableItems(0, 0, 0, 0, 10, 0, 0);
+
+    // A total below 1 on a row that does not run is not validated. The page
+    // is reloaded because the failed submission keeps the tags row selected.
+    $this->drupalGet('/admin/config/development/generated-content');
+    $edit = [
+      'table[node__page]' => TRUE,
+      'totals[taxonomy_term__tags]' => '0',
+    ];
+    $this->submitForm($edit, '▶ Generate');
+    $this->assertSession()->pageTextNotContains('must be 1 or more');
+    $this->assertInfoTableItems(0, 0, 0, 0, 10, 3, 0);
+
+    // Delete does not validate totals.
+    $edit = [
+      'table[taxonomy_term__tags]' => TRUE,
+      'totals[taxonomy_term__tags]' => '0',
+    ];
+    $this->submitForm($edit, '✖ Delete');
+    $this->assertSession()->pageTextNotContains('must be 1 or more');
+    $this->assertInfoTableItems(0, 0, 0, 0, 0, 3, 0);
   }
 
   /**
