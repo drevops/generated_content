@@ -51,11 +51,11 @@ Drupal.org module page: https://www.drupal.org/project/generated_content
 2. A helper class generates random and static content for your generators. You can extend it with helpers for your own site.
 3. The module tracks generated entities in a repository, so a generator can reference entities from an earlier one, such as Articles that use generated Tags.
 4. To generate content from the UI, open `/admin/config/development/generated-content`. The page needs the `generate content` permission. Select the generators to run, or select none to run all of them, then click **Generate**, **Delete** or **Regenerate**. **Delete** and **Regenerate** remove only tracked entities.
-5. To generate content with Drush, pass the entity type, the bundle and a total:
+5. To generate content with Drush, pass the entity type, the bundle and an optional total:
 
-       drush generated-content:create-content {entity_type} {bundle} {total}
+       drush generated-content:create-content {entity_type} {bundle} [{total}]
 
-   The generator decides how many entities it creates. The command runs the generator once per 50 items of `{total}`, rounded up, so a `{total}` of 120 runs it 3 times.
+   The command runs the generator once. A generator reads `{total}` with `$this->getTotal($default)`, which returns `{total}` when it's set and `$default` when it's omitted. The [tags example](#example-to-generate-tags) uses it. Other generators ignore `{total}` and create their own set of entities.
 6. To generate content when a module is installed, set the `GENERATED_CONTENT_CREATE` environment variable to `1`. Generation runs when the installed module provides generators, or is Generated Content itself. It runs only while no generated content is tracked yet, and skips installs during configuration synchronization. To run only some generators, list them in the `GENERATED_CONTENT_ITEMS` environment variable as comma-separated `{entity_type}-{bundle}` values:
 
        # Generate all items in my_module module when it is enabled.
@@ -96,7 +96,7 @@ use Drupal\taxonomy\Entity\Term;
 class TaxonomyTermTags extends GeneratedContentPluginBase {
 
   public function generate(): array {
-    $total_terms_count = 10;
+    $total_terms_count = $this->getTotal(10);
 
     $terms = [];
 

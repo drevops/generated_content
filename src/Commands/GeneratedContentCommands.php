@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\generated_content\Commands;
 
 use Drupal\generated_content\GeneratedContentBatchService;
+use Drupal\generated_content\GeneratedContentRepository;
 use Drupal\Core\Batch\BatchBuilder;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
@@ -39,14 +40,27 @@ class GeneratedContentCommands extends DrushCommands {
    *   Entity type.
    * @param string $bundle
    *   Entity bundle.
-   * @param int $total
-   *   Number of items to create.
+   * @param int|null $total
+   *   Number of items to create. Omit to let the generator decide.
    *
    * @command generated-content:create-content
    *
-   * @usage drush generated-content:create-content entity_type bundle count
+   * @usage drush generated-content:create-content node page
+   *   Create the default set of items that the node page generator defines.
+   * @usage drush generated-content:create-content taxonomy_term tags 20
+   *   Create 20 taxonomy_term tags items.
+   *
+   * @throws \InvalidArgumentException
+   *   When the total is not a positive integer or no generator is registered
+   *   for the entity type and bundle.
    */
-  public function createContent(string $entity_type, string $bundle, int $total): void {
+  public function createContent(string $entity_type, string $bundle, ?int $total = NULL): void {
+    $this->validateTotal($total);
+
+    if (GeneratedContentRepository::getInstance()->findInfo($entity_type, $bundle) === FALSE) {
+      throw new \InvalidArgumentException(sprintf('No generator is registered for entity type "%s" and bundle "%s".', $entity_type, $bundle));
+    }
+
     $this->loggerChannelFactory->get('generated_content')->info('Generate content operations started.');
 
     $batch_builder = $this->buildBatch($entity_type, $bundle, $total);
@@ -58,43 +72,49 @@ class GeneratedContentCommands extends DrushCommands {
   }
 
   /**
+   * Validate the number of items to create.
+   *
+   * @param int|null $total
+   *   Number of items to create, or NULL to let the generator decide.
+   *
+   * @throws \InvalidArgumentException
+   *   When the total is less than 1.
+   */
+  protected function validateTotal(?int $total): void {
+    if ($total !== NULL && $total < 1) {
+      throw new \InvalidArgumentException(sprintf('The total must be a positive integer, %d given.', $total));
+    }
+  }
+
+  /**
    * Build the BatchBuilder for a create-content run.
    *
-   * Chunks the total into 50-item operations, each dispatched to
-   * GeneratedContentBatchService::processItem.
+   * Queues 1 GeneratedContentBatchService::processItem operation, which runs
+   * the generator once with the requested total.
    *
    * @param string $entity_type
    *   Entity type.
    * @param string $bundle
    *   Entity bundle.
-   * @param int $total
-   *   Number of items to create.
+   * @param int|null $total
+   *   Number of items to create, or NULL to let the generator decide.
    *
    * @return \Drupal\Core\Batch\BatchBuilder
    *   Configured batch builder.
    */
-  protected function buildBatch(string $entity_type, string $bundle, int $total): BatchBuilder {
+  protected function buildBatch(string $entity_type, string $bundle, ?int $total): BatchBuilder {
     $batch_builder = new BatchBuilder();
-    $batch_id = 1;
 
-    for ($count = 0; $count < $total;) {
-      $count += 50;
-      $batch_builder->addOperation(GeneratedContentBatchService::class . '::processItem', [
-        $batch_id,
-        $entity_type,
-        $bundle,
-        $total,
-        $count,
-      ]);
-      $batch_id++;
-    }
+    $batch_builder->addOperation(GeneratedContentBatchService::class . '::processItem', [
+      $entity_type,
+      $bundle,
+      $total,
+    ]);
 
     return $batch_builder
-      ->setTitle($this->t('Creating generated content for @entity_type @bundle (@total items in @batches batches)', [
+      ->setTitle($this->t('Creating generated content for @entity_type @bundle', [
         '@entity_type' => $entity_type,
         '@bundle' => $bundle,
-        '@total' => $total,
-        '@batches' => $batch_id - 1,
       ]))
       ->setFinishCallback(GeneratedContentBatchService::class . '::processItemFinished')
       ->setErrorMessage($this->t('Batch has encountered an error'));

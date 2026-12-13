@@ -88,6 +88,22 @@ abstract class GeneratedContentPluginBase extends PluginBase implements Generate
   }
 
   /**
+   * Get the number of items to generate.
+   *
+   * @param int $default
+   *   Number of items to generate when the configuration sets no total.
+   *
+   * @return int
+   *   The 'total' configuration value if it is a positive integer, or the
+   *   default.
+   */
+  public function getTotal(int $default): int {
+    $total = $this->configuration['total'] ?? NULL;
+
+    return is_int($total) && $total > 0 ? $total : $default;
+  }
+
+  /**
    * Resolve the helper instance from the plugin definition.
    */
   protected function resolveHelper(): GeneratedContentHelper {

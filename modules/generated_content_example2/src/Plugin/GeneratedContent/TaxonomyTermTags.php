@@ -19,7 +19,7 @@ class TaxonomyTermTags extends GeneratedContentPluginBase {
    * {@inheritdoc}
    */
   public function generate(): array {
-    $total_terms_count = 10;
+    $total_terms_count = $this->getTotal(10);
 
     $terms = [];
 
