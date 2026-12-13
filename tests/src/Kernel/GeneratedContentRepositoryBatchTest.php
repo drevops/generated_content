@@ -84,7 +84,7 @@ class GeneratedContentRepositoryBatchTest extends GeneratedContentKernelTestBase
     $repository->regenerateBatch($info_items);
 
     $set = $this->lastBatchSet();
-    // One info item with regenerate -> one remove + one create.
+    // 1 info item with regenerate gives 1 remove and 1 create.
     $this->assertCount(2, $set['operations']);
     $this->assertSame(GeneratedContentBatch::class . '::removeSingle', $set['operations'][0][0]);
     $this->assertSame(GeneratedContentBatch::class . '::createSingle', $set['operations'][1][0]);

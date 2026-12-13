@@ -76,8 +76,8 @@ class GeneratedContentBatchTest extends GeneratedContentKernelTestBase {
       GeneratedContentBatch::createSingle($info, 4, $context);
     }
     catch (\Throwable) {
-      // Repository will throw because the plugin ID is missing - the
-      // pre-throw context setup is what we care about.
+      // The repository throws because the plugin ID is missing, so only the
+      // context set up before the throw is asserted.
     }
 
     $this->assertSame(0, $context['sandbox']['count']);

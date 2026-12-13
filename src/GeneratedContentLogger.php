@@ -33,12 +33,12 @@ class GeneratedContentLogger {
   /**
    * Logs a progress message.
    *
-   * Queues the message on the messenger, which drives the web UI and is
-   * relayed by the Drush batch runner. When running under Drush it is also
-   * written straight to the console, so it stays visible without a verbosity
-   * flag even where the messenger output would otherwise be suppressed. The
-   * message is additionally sent to the generated_content logger channel so
-   * that watchdog and syslog retain a record of the run.
+   * Adds the message to the messenger, which feeds the web UI and the Drush
+   * batch runner. Under Drush, the message also goes to the console, so it
+   * shows without a verbosity flag where messenger output is suppressed.
+   *
+   * The message is also logged to the generated_content channel, so watchdog
+   * and syslog keep a record of the run.
    *
    * @param string|\Stringable $message
    *   The pre-formatted message. May contain HTML markup, which is rendered
@@ -50,8 +50,8 @@ class GeneratedContentLogger {
     $this->messenger->addMessage(new FormattableMarkup($message, []));
 
     if (class_exists(Drush::class) && Drush::hasContainer()) {
-      // Console output is only reachable under a bootstrapped Drush runtime,
-      // which is not present during PHPUnit runs.
+      // Console output needs a bootstrapped Drush runtime, which PHPUnit runs
+      // lack.
       // @codeCoverageIgnoreStart
       Drush::output()->writeln(html_entity_decode(strip_tags($message)));
       // @codeCoverageIgnoreEnd

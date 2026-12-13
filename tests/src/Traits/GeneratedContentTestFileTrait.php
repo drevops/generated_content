@@ -8,8 +8,6 @@ use Drupal\file\Entity\File;
 use Drupal\Tests\TestFileCreationTrait;
 
 /**
- * Trait GeneratedContentTestImageTrait.
- *
  * Trait with file-related helpers.
  *
  * @package Drupal\generated_content\Tests

@@ -89,7 +89,7 @@ class GeneratedContentHelperTermTreeTest extends GeneratedContentKernelTestBase 
 
     $terms = GeneratedContentHelper::saveTermTree($this->vid, $tree);
 
-    // Two parents + three children.
+    // 2 parents and 3 children.
     $this->assertCount(5, $terms);
 
     // getTermsAtDepth uses loadTree under the hood.

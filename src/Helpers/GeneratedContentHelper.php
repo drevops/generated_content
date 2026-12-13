@@ -19,8 +19,6 @@ use Drupal\user\UserInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
- * Class GeneratedContentHelper.
- *
  * Helper to interact with generated content items.
  *
  * @package \Drupal\generated_content
@@ -800,9 +798,8 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
    * @throws \Exception
    */
   public static function staticFiles(?string $extension = NULL, ?int $count = NULL): array {
-    // Because extension is not an entity bundle, filtering files by extension
-    // requires working with a full set of entities _before_ they can be
-    // filtered by extension and filtered further by static index and count.
+    // Extension is not an entity bundle, so files are filtered by extension
+    // from the full set before the static index and count apply.
     /** @var \Drupal\file\FileInterface[] $files */
     $files = static::$repository->getEntities('file', 'file');
 
@@ -1094,8 +1091,7 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
   public static function getTermsAtDepth(string $vid, int $depth, bool $load_entities = FALSE): array {
     $depth = max($depth, 0);
 
-    // Note that we are asking for an item 1 level deeper because this is
-    // how loadTree() calculates max depth.
+    // Request 1 level deeper to match how loadTree() calculates max depth.
     /** @var \Drupal\taxonomy\Entity\Term[] $tree */
     $tree = static::$entityTypeManager->getStorage('taxonomy_term')->loadTree($vid, 0, $depth + 1, $load_entities);
 
@@ -1383,9 +1379,8 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
       $items_all = [];
       $items_merged = 0;
       foreach ($items as $typed_items) {
-        // There may be a case when subtype was not provided abd $items is
-        // already flattened - need to discover this case and check if every
-        // element of the array is another array that needs to be merged.
+        // Without a subtype, $items may already be flat, so only array
+        // elements are merged.
         if (is_array($typed_items)) {
           $items_all = array_merge($items_all, $typed_items);
           $items_merged++;

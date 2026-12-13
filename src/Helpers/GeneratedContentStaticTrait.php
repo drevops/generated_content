@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Drupal\generated_content\Helpers;
 
 /**
- * Class GeneratedContentStaticTrait.
- *
  * Generic static content generators.
  *
  * @package Drupal\generated_content
@@ -162,8 +160,8 @@ trait GeneratedContentStaticTrait {
   protected static function staticParagraphs(int $paragraphs = 1, string $delimiter = "\n\n"): string {
     $content = static::$staticContent ?? static::staticContent();
 
-    // Reset pointer once the end of the list is reached to allow
-    // "endless" static content.
+    // Wrap the offset at the end of the list, so static content never runs
+    // out.
     if (self::$staticOffset > count($content) - 1) {
       self::$staticOffset = 0;
     }

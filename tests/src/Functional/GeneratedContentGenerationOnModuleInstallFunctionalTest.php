@@ -10,10 +10,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Drupal\Core\Logger\RfcLogLevel;
 
 /**
- * Class GeneratedContentGenerationOnModuleInstallFunctionalTest.
- *
- * Test generation of content when a module with generated content items are
- * installed.
+ * Tests content generation on install of a module with generators.
  *
  * @group generated_content
  */

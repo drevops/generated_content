@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Drupal\generated_content;
 
 /**
- * Class GeneratedContentBatch.
- *
  * Batch processing for generated content items.
  *
  * @package Drupal\generated_content

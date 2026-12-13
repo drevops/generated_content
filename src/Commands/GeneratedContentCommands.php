@@ -61,9 +61,7 @@ class GeneratedContentCommands extends DrushCommands {
    * Build the BatchBuilder for a create-content run.
    *
    * Chunks the total into 50-item operations, each dispatched to
-   * GeneratedContentBatchService::processItem. Extracted from
-   * createContent() so it can be unit-tested without invoking the
-   * global batch_set() / drush_backend_batch_process() functions.
+   * GeneratedContentBatchService::processItem.
    *
    * @param string $entity_type
    *   Entity type.

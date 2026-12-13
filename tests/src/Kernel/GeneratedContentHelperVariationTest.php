@@ -107,7 +107,7 @@ class GeneratedContentHelperVariationTest extends GeneratedContentKernelTestBase
 
     $variations = $helper::variationFetchAll('gc_test_var_', $path);
 
-    // Three variations from gc_test_var_one + gc_test_var_two; the
+    // 3 variations come from gc_test_var_one and gc_test_var_two. The
     // gc_test_var_empty contributor returns nothing and is skipped.
     $this->assertCount(3, $variations);
 
@@ -143,9 +143,9 @@ class GeneratedContentHelperVariationTest extends GeneratedContentKernelTestBase
   public function testVariationFetchAllNoPath(): void {
     $helper = GeneratedContentHelper::getInstance();
 
-    // Ensure the fixture is loaded - the @depends already guarantees
-    // testVariationFetchAllWithPath ran first, but Kernel tests reset
-    // the container per method, so re-include the file defensively.
+    // Kernel tests reset the container per method, so the fixture is
+    // re-included even though @depends runs testVariationFetchAllWithPath
+    // first.
     require_once $this->fixturesPath() . '/01.gc_test_helper.inc';
 
     $variations = $helper::variationFetchAll('gc_test_var_');

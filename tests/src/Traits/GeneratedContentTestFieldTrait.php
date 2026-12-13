@@ -8,8 +8,6 @@ use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 
 /**
- * Trait GeneratedContentTestFieldTrait.php.
- *
  * Trait with field-related helpers.
  *
  * @package Drupal\generated_content\Tests

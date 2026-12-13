@@ -7,8 +7,6 @@ namespace Drupal\Tests\generated_content\Traits;
 use Drupal\node\Entity\NodeType;
 
 /**
- * Trait GeneratedContentTestNodeTrait.
- *
  * Trait with node-related helpers.
  *
  * @package Drupal\generated_content\Tests

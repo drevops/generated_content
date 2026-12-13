@@ -8,8 +8,6 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
- * Class GeneratedContentGenerationFunctionalTest.
- *
  * Example test case class.
  *
  * @group generated_content
