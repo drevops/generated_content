@@ -111,7 +111,7 @@ class GeneratedContentHelperTaxonomyTest extends GeneratedContentKernelTestBase 
   public function testRandomRealTerm(): void {
     $helper = GeneratedContentHelper::getInstance();
 
-    // Assert that a user not added to the repository is not returned.
+    // Assert that no term is returned when none exist.
     $actual_term = $helper::randomRealTerm();
     $this->assertNull($actual_term);
 
@@ -194,7 +194,7 @@ class GeneratedContentHelperTaxonomyTest extends GeneratedContentKernelTestBase 
   public function testStaticTerm(): void {
     $helper = GeneratedContentHelper::getInstance();
 
-    // Assert that a user not added to the repository is not returned.
+    // Assert that no term is returned when none exist.
     $actual_term = $helper::staticTerm();
     $this->assertNull($actual_term);
 

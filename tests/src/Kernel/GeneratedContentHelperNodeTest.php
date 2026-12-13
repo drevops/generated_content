@@ -98,7 +98,7 @@ class GeneratedContentHelperNodeTest extends GeneratedContentKernelTestBase {
   public function testRandomRealNode(): void {
     $helper = GeneratedContentHelper::getInstance();
 
-    // Assert that a user not added to the repository is not returned.
+    // Assert that no node is returned when none exist.
     $actual_node = $helper::randomRealNode();
     $this->assertNull($actual_node);
 
@@ -181,7 +181,7 @@ class GeneratedContentHelperNodeTest extends GeneratedContentKernelTestBase {
   public function testStaticNode(): void {
     $helper = GeneratedContentHelper::getInstance();
 
-    // Assert that a user not added to the repository is not returned.
+    // Assert that no node is returned when none exist.
     $actual_node = $helper::staticNode();
     $this->assertNull($actual_node);
 

@@ -190,7 +190,7 @@ class GeneratedContentHelperFileTest extends GeneratedContentKernelTestBase {
   public function testStaticFile(): void {
     $helper = GeneratedContentHelper::getInstance();
 
-    // Assert that a user not added to the repository is not returned.
+    // Assert that no file is returned when none exist.
     $actual_file = $helper::staticFile();
     $this->assertNull($actual_file);
 

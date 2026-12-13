@@ -9,7 +9,7 @@ use Drupal\generated_content\Helpers\GeneratedContentAssetGenerator;
 /**
  * Example of the extending of the asset generator with a custom generator.
  *
- * @package Drupal\generated_content
+ * @package Drupal\generated_content_example2
  */
 class GeneratedContentExample2AssetGenerator extends GeneratedContentAssetGenerator {
 

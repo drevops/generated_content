@@ -46,7 +46,7 @@ function generated_content_config_ignore_settings_alter(array &$settings): void 
  * @phpstan-ignore-next-line
  */
 function generated_content_modules_installed($modules, $is_syncing): void {
-  // Generate content when modules with hook implementations are enabled.
+  // Generate content when modules that provide generator plugins are enabled.
   if (!getenv('GENERATED_CONTENT_CREATE') || $is_syncing) {
     return;
   }
