@@ -57,34 +57,60 @@ class GeneratedContentForm extends FormBase implements ContainerInjectionInterfa
   public function buildForm(array $form, FormStateInterface $form_state): array {
     $info = $this->repository->getInfo();
 
-    $options = [];
-    foreach ($info as $item) {
-      $options[$item['entity_type'] . '__' . $item['bundle']] = [
-        $this->entityInfoToLink($item['entity_type']),
-        $this->entityInfoToLink($item['entity_type'], $item['bundle']),
-        $item['#weight'],
-        $item['#tracking'] ? $this->t('Enabled') : $this->t('Disabled'),
-        $item['#module'],
-        count($this->repository->getEntities($item['entity_type'], $item['bundle'])),
-      ];
-    }
-
-    $header = [
-      $this->t('Entity'),
-      $this->t('Bundle'),
-      $this->t('Weight'),
-      $this->t('Tracking'),
-      $this->t('Module'),
-      $this->t('Created count'),
-    ];
     $form['table'] = [
-      '#type' => 'tableselect',
-      '#header' => $header,
-      '#options' => $options,
+      '#type' => 'table',
+      '#tableselect' => TRUE,
+      '#header' => [
+        $this->t('Entity'),
+        $this->t('Bundle'),
+        $this->t('Weight'),
+        $this->t('Tracking'),
+        $this->t('Module'),
+        $this->t('Created count'),
+        $this->t('Total'),
+      ],
       '#empty' => $this->t('No generated content implementations found. To get started, create a plugin class in <code>src/Plugin/GeneratedContent/</code> in your module using the <code>#[GeneratedContent]</code> attribute.'),
     ];
 
-    if ($options !== []) {
+    $has_configurable_total = FALSE;
+    foreach ($info as $item) {
+      $key = $item['entity_type'] . '__' . $item['bundle'];
+
+      $form['table'][$key] = [
+        'entity_type' => ['#markup' => $this->entityInfoToLink($item['entity_type'])],
+        'bundle' => ['#markup' => $this->entityInfoToLink($item['entity_type'], $item['bundle'])],
+        'weight' => ['#markup' => (string) $item['#weight']],
+        'tracking' => ['#markup' => $item['#tracking'] ? $this->t('Enabled') : $this->t('Disabled')],
+        'module' => ['#markup' => $item['#module']],
+        'count' => ['#markup' => (string) count($this->repository->getEntities($item['entity_type'], $item['bundle']))],
+        'total' => ['#markup' => ''],
+      ];
+
+      if (!empty($item['#configurable_total'])) {
+        $has_configurable_total = TRUE;
+        // The row checkbox value lives at 'table[<key>]', so the total needs
+        // its own parents to avoid overwriting it.
+        $form['table'][$key]['total'] = [
+          '#type' => 'number',
+          '#title' => $this->t('Total for @entity_type @bundle', ['@entity_type' => $item['entity_type'], '@bundle' => $item['bundle']]),
+          '#title_display' => 'invisible',
+          '#min' => 1,
+          '#step' => 1,
+          '#size' => 6,
+          '#placeholder' => $this->t('Default'),
+          '#parents' => ['totals', $key],
+        ];
+      }
+    }
+
+    if ($has_configurable_total) {
+      $form['totals_description'] = [
+        '#type' => 'markup',
+        '#markup' => '<p>' . $this->t('Set a total to choose how many items a generator creates on <em>Generate</em> and <em>Regenerate</em>. Leave it empty to use the generator default.') . '</p>',
+      ];
+    }
+
+    if ($info !== []) {
       $form['actions_description'] = [
         '#type' => 'markup',
         '#markup' => '<p>' . $this->t('Select items to process or leave empty to process all items.') . '</p>',
@@ -118,19 +144,21 @@ class GeneratedContentForm extends FormBase implements ContainerInjectionInterfa
    * @phpstan-ignore-next-line
    */
   public function submitForm(array &$form, FormStateInterface $form_state): void {
-    $results = array_filter($form_state->getValue('table'));
+    $selected = array_filter((array) $form_state->getValue('table'));
+    $totals = (array) $form_state->getValue('totals', []);
 
-    $info = $this->repository->getInfo();
-    // Sort results by weight set in info.
-    $results = array_intersect_key(array_merge($info, $results), $results);
-
+    // getInfo() is sorted by weight, so the batch runs in weight order.
     $info = [];
-    foreach ($results as $result) {
-      [$entity_type, $bundle] = explode('__', (string) $result);
-      $item_info = $this->repository->findInfo($entity_type, $bundle);
-      if ($item_info) {
-        $info[] = $item_info;
+    foreach ($this->repository->getInfo() as $key => $item) {
+      if ($selected !== [] && empty($selected[$key])) {
+        continue;
       }
+
+      if (!empty($item['#configurable_total']) && is_numeric($totals[$key] ?? NULL)) {
+        $item['#total'] = (int) $totals[$key];
+      }
+
+      $info[] = $item;
     }
 
     $triggering_element = $form_state->getTriggeringElement();

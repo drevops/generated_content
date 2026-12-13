@@ -203,6 +203,57 @@ class GeneratedContentGenerationFunctionalTest extends GeneratedContentFunctiona
   }
 
   /**
+   * Test that the Total field sets how many items a generator creates.
+   *
+   * @throws \Behat\Mink\Exception\ElementNotFoundException
+   * @throws \Behat\Mink\Exception\ExpectationException
+   * @throws \Behat\Mink\Exception\ResponseTextException
+   */
+  public function testTotal(): void {
+    $admin = $this->createUser([], NULL, TRUE);
+
+    $this->drupalLogin($admin);
+
+    $this->drupalGet('/admin/config/development/generated-content');
+
+    // Only example2 tags declares configurable_total: TRUE.
+    $this->assertSession()->fieldExists('totals[taxonomy_term__tags]');
+    $this->assertSession()->fieldNotExists('totals[node__page]');
+    $this->assertSession()->fieldNotExists('totals[user__user]');
+
+    $edit = [
+      'table[taxonomy_term__tags]' => TRUE,
+      'totals[taxonomy_term__tags]' => '4',
+    ];
+    $this->submitForm($edit, '▶ Generate');
+    $this->assertInfoTableItems(0, 0, 0, 0, 4, 0, 0);
+
+    $edit = [
+      'table[taxonomy_term__tags]' => TRUE,
+      'totals[taxonomy_term__tags]' => '2',
+    ];
+    $this->submitForm($edit, '⟳ Regenerate');
+    $this->assertInfoTableItems(0, 0, 0, 0, 2, 0, 0);
+
+    // An empty total uses the generator default.
+    $edit = [
+      'table[taxonomy_term__tags]' => TRUE,
+      'totals[taxonomy_term__tags]' => '',
+    ];
+    $this->submitForm($edit, '⟳ Regenerate');
+    $this->assertInfoTableItems(0, 0, 0, 0, 10, 0, 0);
+
+    // A total below 1 fails validation and creates nothing.
+    $edit = [
+      'table[taxonomy_term__tags]' => TRUE,
+      'totals[taxonomy_term__tags]' => '0',
+    ];
+    $this->submitForm($edit, '⟳ Regenerate');
+    $this->assertSession()->pageTextContains('must be higher than or equal to 1');
+    $this->assertInfoTableItems(0, 0, 0, 0, 10, 0, 0);
+  }
+
+  /**
    * Test that buttons process all items when nothing is selected.
    *
    * @throws \Drupal\Core\Entity\EntityStorageException

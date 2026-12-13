@@ -60,7 +60,8 @@ class GeneratedContentBatch {
    * Create single item batch callback.
    *
    * @param array<mixed> $info_item
-   *   Info item.
+   *   Info item. An optional '#total' key is passed to the generator as its
+   *   'total' configuration value.
    * @param int $total
    *   Total.
    * @param array<mixed> $context
@@ -73,7 +74,7 @@ class GeneratedContentBatch {
     $context['results']['count'] ??= 0;
 
     $repository = GeneratedContentRepository::getInstance();
-    $repository->createSingle($info_item);
+    $repository->createSingle($info_item, isset($info_item['#total']) ? ['total' => $info_item['#total']] : []);
 
     $context['sandbox']['count'] += 1;
     $context['results']['count'] += 1;

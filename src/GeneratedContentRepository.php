@@ -362,6 +362,7 @@ class GeneratedContentRepository implements ContainerInjectionInterface {
         'bundle' => $bundle,
         '#plugin_id' => $id,
         '#tracking' => $definition['tracking'] ?? TRUE,
+        '#configurable_total' => $definition['configurable_total'] ?? FALSE,
         '#weight' => $definition['weight'] ?? 0,
         '#module' => $definition['provider'],
       ];
