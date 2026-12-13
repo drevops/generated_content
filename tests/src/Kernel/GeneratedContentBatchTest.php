@@ -124,6 +124,42 @@ class GeneratedContentBatchTest extends GeneratedContentKernelTestBase {
   }
 
   /**
+   * Tests removeSingle() keeps results from earlier operations in the batch.
+   */
+  public function testRemoveSingleKeepsResultsAcrossOperations(): void {
+    $info = ['entity_type' => 'node', 'bundle' => 'page'];
+    $context = [];
+
+    GeneratedContentBatch::removeSingle($info, 1, $context);
+    // Batch API gives each operation an empty sandbox and shares results.
+    $context['sandbox'] = [];
+    GeneratedContentBatch::removeSingle($info, 1, $context);
+
+    $this->assertSame(1, $context['sandbox']['count']);
+    $this->assertSame(2, $context['results']['count']);
+    $this->assertEquals(1, $context['finished']);
+  }
+
+  /**
+   * Tests createSingle() keeps results from earlier operations in the batch.
+   */
+  public function testCreateSingleKeepsResultsAcrossOperations(): void {
+    $info = ['entity_type' => 'node', 'bundle' => 'page', '#plugin_id' => 'missing_plugin', '#tracking' => TRUE];
+    $context = ['sandbox' => [], 'results' => ['count' => 3]];
+
+    try {
+      GeneratedContentBatch::createSingle($info, 1, $context);
+    }
+    catch (\Throwable) {
+      // The repository throws because the plugin ID is missing, so only the
+      // context set up before the throw is asserted.
+    }
+
+    $this->assertSame(0, $context['sandbox']['count']);
+    $this->assertSame(3, $context['results']['count']);
+  }
+
+  /**
    * Tests finished(TRUE, ...) clears caches and posts a success message.
    */
   public function testFinishedSuccess(): void {

@@ -103,7 +103,7 @@ class NodePage extends GeneratedContentPluginBase {
     }
 
     if (!empty($variation['alias'])) {
-      $variation['alias'] = $this->helper::replaceTokens($variation['alias'], $variation, fn($value) => is_string($value) ? preg_replace('[^a-zA-Z0-9-]', '-', $value) : $value);
+      $variation['alias'] = $this->helper::replaceTokens($variation['alias'], $variation, fn($value) => is_string($value) ? preg_replace('/[^a-zA-Z0-9-]+/', '-', $value) : $value);
 
       $node->set('path', [
         'pathauto' => FALSE,

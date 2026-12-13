@@ -7,7 +7,6 @@ namespace Drupal\Tests\generated_content\Kernel;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\Depends;
 use Drupal\generated_content\Helpers\GeneratedContentHelper;
 use Drupal\node\NodeInterface;
 
@@ -130,22 +129,11 @@ class GeneratedContentHelperVariationTest extends GeneratedContentKernelTestBase
 
   /**
    * Tests variationFetchAll() without a path - just uses defined functions.
-   *
-   * This depends on the fixture file having been included by an earlier
-   * test in this run. PHPUnit runs methods in declaration order by
-   * default and require_once side effects persist across methods, so
-   * this test calls variationFetchAll() with a NULL path after the
-   * fixture has already been loaded.
-   *
-   * @depends testVariationFetchAllWithPath
    */
-  #[Depends('testVariationFetchAllWithPath')]
   public function testVariationFetchAllNoPath(): void {
     $helper = GeneratedContentHelper::getInstance();
 
-    // Kernel tests reset the container per method, so the fixture is
-    // re-included even though @depends runs testVariationFetchAllWithPath
-    // first.
+    // Define the variation functions without passing a path.
     require_once $this->fixturesPath() . '/01.gc_test_helper.inc';
 
     $variations = $helper::variationFetchAll('gc_test_var_');

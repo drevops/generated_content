@@ -10,7 +10,7 @@ use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
- * Class BatchService.
+ * Batch callbacks that create generated content per entity type and bundle.
  *
  * @SuppressWarnings(PHPMD.UnusedFormalParameter)
  */

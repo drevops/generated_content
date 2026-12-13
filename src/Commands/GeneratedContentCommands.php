@@ -18,7 +18,7 @@ class GeneratedContentCommands extends DrushCommands {
   use StringTranslationTrait;
 
   /**
-   * Constructs a new UpdateVideosStatsController object.
+   * Constructs a new GeneratedContentCommands object.
    *
    * @param \Drupal\Core\Logger\LoggerChannelFactoryInterface $loggerChannelFactory
    *   Logger service.

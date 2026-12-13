@@ -110,7 +110,7 @@ class GeneratedContentHelperMediaTest extends GeneratedContentKernelTestBase {
   public function testRandomRealMediaItem(): void {
     $helper = GeneratedContentHelper::getInstance();
 
-    // Assert that a user not added to the repository is not returned.
+    // Assert that no media item is returned when none exist.
     $actual_media = $helper::randomRealMediaItem();
     $this->assertNull($actual_media);
 
@@ -187,7 +187,7 @@ class GeneratedContentHelperMediaTest extends GeneratedContentKernelTestBase {
   public function testStaticMediaItem(): void {
     $helper = GeneratedContentHelper::getInstance();
 
-    // Assert that a user not added to the repository is not returned.
+    // Assert that no media item is returned when none exist.
     $actual_media = $helper::staticMediaItem();
     $this->assertNull($actual_media);
 

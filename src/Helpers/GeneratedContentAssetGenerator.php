@@ -350,7 +350,6 @@ class GeneratedContentAssetGenerator {
     // @phpstan-ignore-next-line
     $color = imagecolorallocate($image, random_int(0, 255), random_int(0, 255), random_int(0, 255));
     $smaller_dimension = min($width, $height);
-    $smaller_dimension = ($smaller_dimension % 2 !== 0) ? $smaller_dimension : $smaller_dimension;
     // @phpstan-ignore-next-line
     imageellipse($image, $width / 2, $height / 2, $smaller_dimension, $smaller_dimension, $color);
 
@@ -427,7 +426,10 @@ class GeneratedContentAssetGenerator {
    *   Prefix.
    *
    * @return string
-   *   Temp file path or false.
+   *   Real path to the temporary file.
+   *
+   * @throws \RuntimeException
+   *   When the file cannot be created or its real path cannot be resolved.
    */
   protected function createTempFile(string $prefix = 'generated_content_asset') {
     $tmp_file = $this->fileSystem->tempnam('temporary://', $prefix);

@@ -17,8 +17,8 @@ class TaxonomyTermTags extends GeneratedContentPluginBase {
    * {@inheritdoc}
    */
   public function generate(): array {
-    // This should never run as the same hook is implemented in
-    // generated_content_example2.
+    // Returns no terms: the generated_content_example2 plugin for the same
+    // entity type and bundle replaces this one when both modules are enabled.
     return [];
   }
 

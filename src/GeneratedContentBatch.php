@@ -14,14 +14,14 @@ namespace Drupal\generated_content;
 class GeneratedContentBatch {
 
   /**
-   * Process creation of all entities.
+   * Queue a batch that creates, removes or regenerates the given info items.
    *
    * @param string $op
-   *   Operation.
+   *   Operation: 'create', 'remove' or 'regenerate'.
    * @param array<mixed> $info_items
    *   Info items.
    * @param int $total
-   *   Total.
+   *   Number of calls each operation takes to finish.
    */
   public static function set(string $op, array $info_items, int $total): void {
     $batch = [
@@ -67,10 +67,10 @@ class GeneratedContentBatch {
    *   Context.
    */
   public static function createSingle(array $info_item, int $total, array &$context): void {
-    if (!isset($context['sandbox']['count'])) {
-      $context['sandbox']['count'] = 0;
-      $context['results']['count'] = 0;
-    }
+    $context['sandbox']['count'] ??= 0;
+    // Results are shared by all operations in the batch, so the sandbox
+    // reset at the start of each operation must not clear them.
+    $context['results']['count'] ??= 0;
 
     $repository = GeneratedContentRepository::getInstance();
     $repository->createSingle($info_item);
@@ -96,10 +96,8 @@ class GeneratedContentBatch {
    *   Context.
    */
   public static function removeSingle(array $info_item, int $total, array &$context): void {
-    if (!isset($context['sandbox']['count'])) {
-      $context['sandbox']['count'] = 0;
-      $context['results']['count'] = 0;
-    }
+    $context['sandbox']['count'] ??= 0;
+    $context['results']['count'] ??= 0;
 
     $repository = GeneratedContentRepository::getInstance();
     $repository->removeSingle($info_item);
