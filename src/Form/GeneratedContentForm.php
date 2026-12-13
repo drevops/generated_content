@@ -66,8 +66,8 @@ class GeneratedContentForm extends FormBase implements ContainerInjectionInterfa
         $this->t('Weight'),
         $this->t('Tracking'),
         $this->t('Module'),
-        $this->t('Created count'),
         $this->t('Total'),
+        $this->t('Created count'),
       ],
       '#empty' => $this->t('No generated content implementations found. To get started, create a plugin class in <code>src/Plugin/GeneratedContent/</code> in your module using the <code>#[GeneratedContent]</code> attribute.'),
     ];
@@ -82,8 +82,8 @@ class GeneratedContentForm extends FormBase implements ContainerInjectionInterfa
         'weight' => ['#markup' => (string) $item['#weight']],
         'tracking' => ['#markup' => $item['#tracking'] ? $this->t('Enabled') : $this->t('Disabled')],
         'module' => ['#markup' => $item['#module']],
-        'count' => ['#markup' => (string) count($this->repository->getEntities($item['entity_type'], $item['bundle']))],
         'total' => ['#markup' => ''],
+        'count' => ['#markup' => (string) count($this->repository->getEntities($item['entity_type'], $item['bundle']))],
       ];
 
       if (!empty($item['#configurable_total'])) {
@@ -100,7 +100,7 @@ class GeneratedContentForm extends FormBase implements ContainerInjectionInterfa
           // Whole-number and minimum checks run in validateForm() for the rows
           // that run, so a total on another row does not block the submission.
           '#step' => 'any',
-          '#size' => 6,
+          '#attributes' => ['class' => ['generated-content-total']],
           '#placeholder' => $this->t('Default'),
           '#parents' => ['totals', $key],
         ];
@@ -108,6 +108,8 @@ class GeneratedContentForm extends FormBase implements ContainerInjectionInterfa
     }
 
     if ($has_configurable_total) {
+      $form['#attached']['library'][] = 'generated_content/admin';
+
       $form['totals_description'] = [
         '#type' => 'markup',
         '#markup' => '<p>' . $this->t('Set a total to choose how many items a generator creates on <em>Generate</em> and <em>Regenerate</em>. Leave it empty to use the generator default.') . '</p>',

@@ -105,6 +105,7 @@ class GeneratedContentFormTest extends GeneratedContentKernelTestBase {
     $this->assertSame('2', $built['table']['user__user']['count']['#markup']);
     $this->assertSame('', $built['table']['user__user']['total']['#markup']);
     $this->assertArrayNotHasKey('totals_description', $built);
+    $this->assertArrayNotHasKey('#attached', $built);
     $this->assertArrayHasKey('actions_description', $built);
     $this->assertArrayHasKey('generate', $built);
     $this->assertArrayHasKey('delete', $built);
@@ -136,6 +137,8 @@ class GeneratedContentFormTest extends GeneratedContentKernelTestBase {
     $this->assertArrayNotHasKey('#min', $total);
     $this->assertSame('any', $total['#step']);
     $this->assertSame(['totals', 'taxonomy_term__tags'], $total['#parents']);
+    $this->assertSame(['generated-content-total'], $total['#attributes']['class']);
+    $this->assertContains('generated_content/admin', $built['#attached']['library']);
     $this->assertSame('Total for taxonomy_term tags', (string) $total['#title']);
 
     $this->assertSame('', $built['table']['user__user']['total']['#markup']);

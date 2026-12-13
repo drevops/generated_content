@@ -1,0 +1,4 @@
+admin:
+  css:
+    theme:
+      css/generated_content.admin.css: {}

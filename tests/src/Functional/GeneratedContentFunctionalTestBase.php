@@ -57,7 +57,7 @@ abstract class GeneratedContentFunctionalTestBase extends BrowserTestBase {
       $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%d]/td[4]', $row_idx), '-100');
       $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%d]/td[5]', $row_idx), 'Disabled');
       $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%d]/td[6]', $row_idx), 'generated_content_example1');
-      $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%d]/td[7]', $row_idx), (string) $c1);
+      $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%d]/td[8]', $row_idx), (string) $c1);
       $row_idx++;
     }
 
@@ -67,7 +67,7 @@ abstract class GeneratedContentFunctionalTestBase extends BrowserTestBase {
       $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[4]', $row_idx), '-10');
       $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[5]', $row_idx), 'Enabled');
       $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[6]', $row_idx), 'generated_content_example1');
-      $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[7]', $row_idx), (string) $c2);
+      $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[8]', $row_idx), (string) $c2);
       $row_idx++;
     }
 
@@ -77,7 +77,7 @@ abstract class GeneratedContentFunctionalTestBase extends BrowserTestBase {
       $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[4]', $row_idx), '1');
       $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[5]', $row_idx), 'Enabled');
       $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[6]', $row_idx), 'generated_content_example1');
-      $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[7]', $row_idx), (string) $c3);
+      $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[8]', $row_idx), (string) $c3);
       $row_idx++;
     }
 
@@ -87,7 +87,7 @@ abstract class GeneratedContentFunctionalTestBase extends BrowserTestBase {
       $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[4]', $row_idx), '2');
       $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[5]', $row_idx), 'Enabled');
       $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[6]', $row_idx), 'generated_content_example2');
-      $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[7]', $row_idx), (string) $c4);
+      $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[8]', $row_idx), (string) $c4);
       $row_idx++;
     }
 
@@ -97,7 +97,7 @@ abstract class GeneratedContentFunctionalTestBase extends BrowserTestBase {
       $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[4]', $row_idx), '12');
       $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[5]', $row_idx), 'Enabled');
       $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[6]', $row_idx), 'generated_content_example2');
-      $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[7]', $row_idx), (string) $c5);
+      $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[8]', $row_idx), (string) $c5);
       $row_idx++;
     }
 
@@ -107,7 +107,7 @@ abstract class GeneratedContentFunctionalTestBase extends BrowserTestBase {
       $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[4]', $row_idx), '35');
       $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[5]', $row_idx), 'Enabled');
       $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[6]', $row_idx), 'generated_content_example2');
-      $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[7]', $row_idx), (string) $c6);
+      $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[8]', $row_idx), (string) $c6);
       $row_idx++;
     }
 
@@ -117,7 +117,7 @@ abstract class GeneratedContentFunctionalTestBase extends BrowserTestBase {
       $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[4]', $row_idx), '36');
       $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[5]', $row_idx), 'Enabled');
       $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[6]', $row_idx), 'generated_content_example2');
-      $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[7]', $row_idx), (string) $c7);
+      $this->assertSession()->elementTextContains('xpath', sprintf('//table/tbody/tr[%s]/td[8]', $row_idx), (string) $c7);
     }
   }
 
