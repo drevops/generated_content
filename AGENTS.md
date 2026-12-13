@@ -67,7 +67,7 @@ Run each tool through its `ahoy` wrapper, never the binary directly:
 
 - **Service-based architecture**: Main functionality in services registered via `*.services.yml`
 - **Plugin-based generators**: Content generators are plugins discovered from `src/Plugin/GeneratedContent/`
-- **Form integration**: Admin forms in `src/Form/` for configuration
+- **Admin form**: `src/Form/GeneratedContentForm.php` lists the registered generators and runs content generation, deletion and regeneration for the selected items
 
 ## Environment Variables
 
