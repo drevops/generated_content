@@ -12,3 +12,9 @@
   box-sizing: border-box;
   width: calc(3ch + 2 * (var(--input-padding-horizontal, 1rem) + var(--input-border-size, 1px)) + 1.5em) !important;
 }
+
+/* WebKit shows the spinner only on hover or focus. */
+.generated-content-total::-webkit-inner-spin-button,
+.generated-content-total::-webkit-outer-spin-button {
+  opacity: 1;
+}
