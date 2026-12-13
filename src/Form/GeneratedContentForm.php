@@ -35,7 +35,6 @@ class GeneratedContentForm extends FormBase implements ContainerInjectionInterfa
   /**
    * {@inheritdoc}
    */
-  #[\Override]
   public static function create(ContainerInterface $container): GeneratedContentForm {
     // @phpstan-ignore-next-line
     return new static(

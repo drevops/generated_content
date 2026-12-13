@@ -28,7 +28,6 @@ abstract class GeneratedContentFunctionalTestBase extends BrowserTestBase {
   /**
    * {@inheritdoc}
    */
-  #[\Override]
   protected function initConfig(ContainerInterface $container): void {
     parent::initConfig($container);
 
