@@ -92,7 +92,10 @@ class GeneratedContentForm extends FormBase implements ContainerInjectionInterfa
         // its own parents to avoid overwriting it.
         $form['table'][$key]['total'] = [
           '#type' => 'number',
-          '#title' => $this->t('Total for @entity_type @bundle', ['@entity_type' => $item['entity_type'], '@bundle' => $item['bundle']]),
+          '#title' => $this->t('Total for @entity_type @bundle', [
+            '@entity_type' => $item['entity_type'],
+            '@bundle' => $item['bundle'],
+          ]),
           '#title_display' => 'invisible',
           // The minimum is checked in validateForm() for the rows that run, so
           // a total on another row does not block the submission.
