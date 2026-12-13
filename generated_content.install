@@ -52,6 +52,7 @@ function generated_content_schema(): array {
  * Implements hook_uninstall().
  */
 function generated_content_uninstall(): void {
-  $repository = GeneratedContentRepository::getInstance();
-  $repository->removeBatch();
+  // Delete synchronously: a queued batch would run after core drops the
+  // tracking table and the module's classes.
+  GeneratedContentRepository::getInstance()->removeAll();
 }

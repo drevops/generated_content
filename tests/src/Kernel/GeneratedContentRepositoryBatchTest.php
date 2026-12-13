@@ -49,7 +49,7 @@ class GeneratedContentRepositoryBatchTest extends GeneratedContentKernelTestBase
   }
 
   /**
-   * Tests removeBatch() queues remove operations.
+   * Tests removeBatch() queues remove operations that finish in 1 call each.
    */
   public function testRemoveBatch(): void {
     $repository = GeneratedContentRepository::getInstance();
@@ -59,13 +59,39 @@ class GeneratedContentRepositoryBatchTest extends GeneratedContentKernelTestBase
 
     $info_items = [
       ['entity_type' => 'node', 'bundle' => 'page'],
+      ['entity_type' => 'user', 'bundle' => 'user'],
     ];
 
     $repository->removeBatch($info_items);
 
     $set = $this->lastBatchSet();
-    $this->assertCount(1, $set['operations']);
-    $this->assertSame(GeneratedContentBatch::class . '::removeSingle', $set['operations'][0][0]);
+    $this->assertCount(2, $set['operations']);
+    foreach ($set['operations'] as $op) {
+      $this->assertSame(GeneratedContentBatch::class . '::removeSingle', $op[0]);
+      $this->assertSame(1, $op[1][1]);
+    }
+  }
+
+  /**
+   * Tests removeAll() deletes tracked entities only.
+   */
+  public function testRemoveAll(): void {
+    $repository = GeneratedContentRepository::getInstance();
+
+    $tracked_nodes = $this->prepareNodes(3, NULL, TRUE);
+    $tracked_users = $this->prepareUsers(2);
+    $untracked_nodes = $this->prepareNodes(2, NULL, TRUE);
+    $repository->addEntities($tracked_nodes);
+    $repository->addEntities($tracked_users);
+    $this->assertFalse($repository->isEmpty());
+
+    $repository->removeAll();
+
+    $this->assertTrue($repository->isEmpty());
+    $this->assertSame([], $this->replaceEntitiesWithIds($repository->getEntities(NULL, NULL, TRUE)));
+    $this->assertEntitiesDeleted('node', $tracked_nodes);
+    $this->assertEntitiesDeleted('user', $tracked_users);
+    $this->assertEntitiesExist('node', $untracked_nodes);
   }
 
   /**

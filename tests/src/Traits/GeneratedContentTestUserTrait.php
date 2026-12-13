@@ -20,6 +20,7 @@ trait GeneratedContentTestUserTrait {
    */
   public function userSetUp(): void {
     $this->installEntitySchema('user');
+    $this->installSchema('user', ['users_data']);
   }
 
   /**

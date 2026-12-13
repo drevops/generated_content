@@ -76,4 +76,44 @@ abstract class GeneratedContentKernelTestBase extends KernelTestBase {
     return $entities_replaced;
   }
 
+  /**
+   * Assert that the given entities no longer exist in storage.
+   *
+   * @param string $entity_type
+   *   Entity type ID.
+   * @param \Drupal\Core\Entity\EntityInterface[] $entities
+   *   Entities.
+   */
+  protected function assertEntitiesDeleted(string $entity_type, array $entities): void {
+    $this->assertNotEmpty($entities);
+
+    // The container is rebuilt on module uninstall, so the storage is read
+    // from the current container rather than $this->container.
+    $storage = \Drupal::entityTypeManager()->getStorage($entity_type);
+    $storage->resetCache();
+
+    foreach ($entities as $entity) {
+      $this->assertNull($storage->load($entity->id()), sprintf('Entity %s:%s is deleted.', $entity_type, $entity->id()));
+    }
+  }
+
+  /**
+   * Assert that the given entities still exist in storage.
+   *
+   * @param string $entity_type
+   *   Entity type ID.
+   * @param \Drupal\Core\Entity\EntityInterface[] $entities
+   *   Entities.
+   */
+  protected function assertEntitiesExist(string $entity_type, array $entities): void {
+    $this->assertNotEmpty($entities);
+
+    $storage = \Drupal::entityTypeManager()->getStorage($entity_type);
+    $storage->resetCache();
+
+    foreach ($entities as $entity) {
+      $this->assertNotNull($storage->load($entity->id()), sprintf('Entity %s:%s exists.', $entity_type, $entity->id()));
+    }
+  }
+
 }

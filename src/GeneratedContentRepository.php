@@ -273,7 +273,7 @@ class GeneratedContentRepository implements ContainerInjectionInterface {
    */
   public function removeBatch(?array $info = NULL): void {
     $info = $info ?: $this->getInfo();
-    GeneratedContentBatch::set('remove', $info, count($info));
+    GeneratedContentBatch::set('remove', $info, 1);
   }
 
   /**
@@ -296,6 +296,14 @@ class GeneratedContentRepository implements ContainerInjectionInterface {
   public function removeSingle(array $info): void {
     $this->removeTrackedEntities($info['entity_type'], $info['bundle']);
     $this->messenger->addMessage(sprintf('Removed all generated content entities "%s" in bundle "%s"', $info['entity_type'], $info['bundle']));
+  }
+
+  /**
+   * Remove all tracked entities, regardless of the generator that created them.
+   */
+  public function removeAll(): void {
+    $this->removeTrackedEntities();
+    $this->clearCaches();
   }
 
   /**
