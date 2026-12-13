@@ -148,9 +148,10 @@ class GeneratedContentAssetGenerator {
     $extension = '.' . ltrim((string) $options['extension'], '.');
     $filename = $options['filename'] . $extension;
     $directory = ltrim((string) $options['directory'], DIRECTORY_SEPARATOR);
+    $uri = $directory . DIRECTORY_SEPARATOR . $filename;
 
     if ($options['use_existing']) {
-      $file = $this->findFileByName($filename);
+      $file = $this->findFileByUri($uri);
       if ($file instanceof FileInterface) {
         return $file;
       }
@@ -193,7 +194,6 @@ class GeneratedContentAssetGenerator {
     }
 
     $this->fileSystem->prepareDirectory($directory, FileSystemInterface::CREATE_DIRECTORY);
-    $uri = $directory . DIRECTORY_SEPARATOR . $filename;
     $file_content = file_get_contents($generated_filepath);
 
     if (!$file_content) {
@@ -389,10 +389,10 @@ class GeneratedContentAssetGenerator {
   }
 
   /**
-   * Find file by name.
+   * Find a managed file by its URI.
    *
-   * @param string $filename
-   *   Filename to search for.
+   * @param string $uri
+   *   File URI to search for.
    *
    * @return \Drupal\file\FileInterface|null
    *   File object or NULL if not found.
@@ -400,14 +400,14 @@ class GeneratedContentAssetGenerator {
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
    */
-  protected function findFileByName(string $filename): ?FileInterface {
+  protected function findFileByUri(string $uri): ?FileInterface {
     $file = NULL;
 
     $storage = $this->entityTypeManager->getStorage('file');
     $query = $storage
       ->getQuery('AND')
       ->accessCheck(FALSE)
-      ->condition('filename', $filename);
+      ->condition('uri', $uri);
     $ids = $query->execute();
 
     if (!empty($ids)) {
