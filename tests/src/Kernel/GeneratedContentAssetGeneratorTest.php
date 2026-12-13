@@ -272,6 +272,7 @@ class GeneratedContentAssetGeneratorTest extends GeneratedContentKernelTestBase 
       'same uri, no reuse' => ['public://generated_content2/testfile.txt', 'public://generated_content2', FALSE, FALSE],
       'same filename in another directory' => ['public://uploads/testfile.txt', 'public://generated_content2', TRUE, FALSE],
       'scheme root, reuse' => ['public://testfile.txt', 'public://', TRUE, TRUE],
+      'scheme root, extra slash, reuse' => ['public://testfile.txt', 'public:///', TRUE, TRUE],
     ];
   }
 

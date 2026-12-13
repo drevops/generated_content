@@ -148,7 +148,7 @@ class GeneratedContentAssetGenerator {
     $extension = '.' . ltrim((string) $options['extension'], '.');
     $filename = $options['filename'] . $extension;
     $directory = ltrim((string) $options['directory'], DIRECTORY_SEPARATOR);
-    $uri = str_ends_with($directory, '://') ? $directory . $filename : rtrim($directory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $filename;
+    $uri = static::buildUri($directory, $filename);
 
     if ($options['use_existing']) {
       $file = $this->findFileByUri($uri);
@@ -386,6 +386,29 @@ class GeneratedContentAssetGenerator {
     $index = max(0, min($options['index'], count($files)));
 
     return $files[$index];
+  }
+
+  /**
+   * Build a file URI from a directory and a filename.
+   *
+   * Trailing slashes are trimmed from the directory target and the scheme
+   * delimiter is kept, so 'public:///' and 'public://' build the same URI.
+   *
+   * @param string $directory
+   *   Directory, with or without a stream wrapper scheme.
+   * @param string $filename
+   *   Filename with an extension.
+   *
+   * @return string
+   *   File URI.
+   */
+  protected static function buildUri(string $directory, string $filename): string {
+    [$scheme, $target] = str_contains($directory, '://') ? explode('://', $directory, 2) : ['', $directory];
+
+    $target = rtrim($target, '/');
+    $prefix = $scheme === '' ? '' : $scheme . '://';
+
+    return $prefix . ($target === '' ? '' : $target . '/') . $filename;
   }
 
   /**
