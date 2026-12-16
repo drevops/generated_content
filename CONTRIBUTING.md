@@ -23,7 +23,7 @@ The build runs in 3 stages: it assembles the codebase, starts the PHP server and
 
 Never modify `scripts/eddy-tooling`, by hand or with AI. It comes from Eddy. A scaffold update replaces it with the copy from the new release. To change what a tooling command does, declare a patch for the package, as [Patching dependencies](#patching-dependencies) shows.
 
-`scripts/eddy-tooling` installs the newest release that the `drevops/eddy-tooling` constraint in `composer.dev.json` allows. It runs Composer again only in these cases:
+`scripts/eddy-tooling` installs the newest release that the constraint in `scripts/.eddy-tooling-version` allows. When the file is missing, it installs the newest release and records its constraint there, such as `~1.4.0`. Commit the file, or every fresh checkout and CI run installs the newest release on its own. Each scaffold update refreshes the constraint to the newest release. To hold the extension on other releases, change the line and commit the file. The script runs Composer again only in these cases:
 
 - The constraint changes.
 - The patches declared for the package change, or a local patch file changes.
@@ -49,7 +49,7 @@ The `reset` command stops the development server and removes the `build`, `.logs
 
 ### Drupal versions
 
-The `DRUPAL_VERSION` variable sets the Drupal version that the build assembles. It defaults to `extra.eddy.drupal-version` in `composer.dev.json`, the newest Drupal major this extension targets that has a stable release.
+The `DRUPAL_VERSION` variable sets the Drupal version that the build assembles. It defaults to the newest Drupal major in the `core_version_requirement` of the `.info.yml` file that has a stable release.
 
 To build another Drupal version, set `DRUPAL_VERSION` when you run the build:
 
@@ -57,8 +57,8 @@ To build another Drupal version, set `DRUPAL_VERSION` when you run the build:
 # Newest stable Drupal 11 release.
 DRUPAL_VERSION=11 ahoy build
 
-# Newest Drupal 11.2.x patch release.
-DRUPAL_VERSION=11.2.0 ahoy build
+# Newest Drupal 11.4.x patch release.
+DRUPAL_VERSION=11.4.0 ahoy build
 
 # Newest Drupal 11 beta, release candidate or stable release.
 DRUPAL_VERSION=11@beta ahoy build
@@ -75,7 +75,7 @@ Every other dependency installs its most stable release that supports that core 
 
 ### Patching dependencies
 
-The build installs [`cweagans/composer-patches`](https://github.com/cweagans/composer-patches) 2.x and applies the patches declared in the `patches` section of `composer.dev.json` or `composer.json`. Keep local patch files in the `patches` directory and reference them from `composer.dev.json` by their path:
+The build installs [`cweagans/composer-patches`](https://github.com/cweagans/composer-patches) 2.x and applies the patches declared in the `patches` section of `composer.json`, or of a `composer.dev.json` in the project root. Keep local patch files in the `patches` directory and reference them by their path:
 
 ```json
 "extra": {
@@ -93,7 +93,7 @@ A patch that no longer applies fails the build. `scripts/eddy-tooling` applies t
 
 ### Providing `GITHUB_TOKEN`
 
-To avoid GitHub API rate limits, set the `GITHUB_TOKEN` environment variable to a GitHub personal access token. When `COMPOSER_AUTH` is empty, the build passes the token to its own Composer commands through `COMPOSER_AUTH`. When you set `COMPOSER_AUTH` yourself, the build keeps it, so add the token to its `github-oauth` entry for `github.com`. The build leaves your global Composer configuration as it is.
+To avoid GitHub API rate limits, set the `GITHUB_TOKEN` environment variable to a GitHub personal access token. The build passes the token to its own Composer commands through `COMPOSER_AUTH` and leaves your global Composer configuration as it is.
 
 ### Provisioning the website
 
@@ -111,7 +111,7 @@ To pick a new port, delete the `WEBSERVER_PORT` line from `.env` and run the sta
 
 The assemble, start and stop commands stop only the webserver that serves the `build/web` directory of this project. Another process on the port keeps running, such as the server of another project that recorded the same port. In that case, the start command fails and names the process. Stop that process, or set `WEBSERVER_PORT` in `.env` to a free port.
 
-The site's database is the SQLite file `/tmp/site_generated_content.sqlite`, or `build/site_generated_content.sqlite` on Windows. To browse its tables, open the file in [DB Browser for SQLite](https://sqlitebrowser.org/).
+The site's database is the SQLite file `build/site_generated_content.sqlite`. To browse its tables, open the file in [DB Browser for SQLite](https://sqlitebrowser.org/).
 
 ### Step-debugging with XDebug
 
@@ -132,11 +132,18 @@ With XDebug on, every request starts a debug session, so a browser extension tha
 
 ## Coding standards
 
-The following tools check the codebase, each with its configuration file in the root of the project:
+The following tools check the codebase. The `drevops/eddy-tooling` package supplies the configuration file of each tool and copies it into the build. A file in the project root replaces the tooling's copy as a whole:
 - PHPCS checks PHP code against the `Drupal`, `DrupalPractice`, `DrevOps` and `PHPCompatibility` standards.
 - PHPStan analyzes PHP code statically.
 - Drupal Rector finds deprecated PHP code and fixes it.
 - Twig CS Fixer checks Twig templates.
+
+To change a configuration file, copy the tooling's version into the project root, edit the copy, then run the build again:
+
+```bash
+ahoy eject phpcs.xml    # Copy the tooling's phpcs.xml into the project root
+ahoy info               # List the committed files and the generated files
+```
 
 To run every check:
 
@@ -152,6 +159,18 @@ To fix the issues that have an automatic fix, run the fixers:
 ahoy lint-fix
 ```
 
+### PHPStan baseline
+
+`phpstan-baseline.neon` in the project root lists the errors that PHPStan ignores. `phpstan.neon` includes it, and Drupal.org GitLab CI reads the same file, so both ignore the same errors.
+
+To write every error that PHPStan reports into the baseline, assemble the codebase, then run:
+
+```bash
+ahoy phpstan-baseline
+```
+
+Run the command again after you fix an error, so the baseline drops it. Commit `phpstan-baseline.neon`.
+
 ## Testing
 
 To run every test:
@@ -160,7 +179,7 @@ To run every test:
 ahoy test
 ```
 
-The PHPUnit tests live in the `tests/src` directory. The `phpunit.xml` file configures PHPUnit to run the tests. It uses Drupal core's bootstrap file, `web/core/tests/bootstrap.php`, to boot Drupal before the tests run.
+The PHPUnit tests live in the `tests/src` directory. The tooling places its `phpunit.xml` in the build to configure PHPUnit to run the tests. It uses Drupal core's bootstrap file, `web/core/tests/bootstrap.php`, to boot Drupal before the tests run. A PHPUnit configuration file that you commit to the project root replaces the tooling's copy of the same name.
 
 To run 1 test suite:
 
@@ -180,6 +199,21 @@ ahoy test-unit -- --group=wip
 ahoy test-unit -- --filter=MyUnitTest::testSomething
 ```
 
+To run PHPUnit directly, run it from `build`. Functional tests request the site at `SIMPLETEST_BASE_URL`, which `phpunit.xml` sets to `http://localhost:8000`. The site can run on another host or port, so export its URL before `cd build`:
+
+```bash
+export WEBSERVER_PORT="$(vendor/bin/eddy-info webserver-port)"
+webserver_host="$(vendor/bin/eddy-info webserver-host)"
+if [ "$webserver_host" = "0.0.0.0" ]; then webserver_host=127.0.0.1; fi
+export SIMPLETEST_BASE_URL="http://${webserver_host}:${WEBSERVER_PORT}"
+export BROWSERTEST_OUTPUT_DIRECTORY="$PWD/.logs/browser_output"
+cd build
+php -d pcov.directory=.. vendor/bin/phpunit \
+  web/modules/custom/generated_content/tests/src/Unit/MyUnitTest.php
+php -d pcov.directory=.. vendor/bin/phpunit --group=wip
+php -d pcov.directory=.. vendor/bin/phpunit --filter=MyUnitTest::testSomething
+```
+
 ## Repository settings
 
 Maintainers turn on these settings in the repository's **Settings**, so the workflows and the release flow in [RELEASING.md](RELEASING.md) run with the least access they need:
@@ -192,7 +226,16 @@ Maintainers turn on these settings in the repository's **Settings**, so the work
 | Dependabot alerts | On |
 | Private vulnerability reporting | On |
 | Default workflow token | Read-only |
-| Default branch ruleset | Pull requests and required checks, with no deletion and no force push |
+| Default branch ruleset | Required checks, with no deletion and no force push |
 | `tags` ruleset | Only the maintain and admin roles create, move or delete a tag |
+| `release` environment | Required reviewers approve each version tag before it deploys |
 
 Each workflow grants its jobs the access they need, so the read-only token breaks none of them. Reporters use private vulnerability reporting, as [SECURITY.md](SECURITY.md) describes.
+
+To apply these settings, the `release` environment and the labels, export a GitHub token as `EDDY_GITHUB_TOKEN` and run this command from the repository root:
+
+```bash
+curl -fsSL https://eddy.drevops.com/install > eddy-install.php && php eddy-install.php github && rm eddy-install.php
+```
+
+[Configure the GitHub repository](https://eddy.drevops.com/installation#configure-the-github-repository) lists the permissions the token needs.

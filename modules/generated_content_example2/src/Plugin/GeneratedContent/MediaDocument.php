@@ -30,7 +30,6 @@ class MediaDocument extends GeneratedContentPluginBase {
     $entities = [];
     for ($i = 0; $i < $total_media_count; $i++) {
       $name = sprintf('Demo random Document media %s %s', $i + 1, $this->helper::randomName());
-      $file = NULL;
       if ($i % 2 !== 0) {
         $file_type = $this->helper::randomArrayItem([
           GeneratedContentAssetGenerator::ASSET_TYPE_PDF,

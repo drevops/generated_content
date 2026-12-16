@@ -65,7 +65,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
-          key: ${{ runner.os }}-composer-${{ matrix.name }}-${{ steps.composer-cache.outputs.month }}-${{ hashFiles('composer.json', 'composer.dev.json') }}
+          key: ${{ runner.os }}-composer-${{ matrix.name }}-${{ steps.composer-cache.outputs.month }}-${{ hashFiles('composer.json', 'scripts/eddy-tooling') }}
           restore-keys: ${{ runner.os }}-composer-${{ matrix.name }}-
 
       - name: Install the tooling
@@ -123,7 +123,7 @@ jobs:
 
           - name: test-php-min-d11-legacy
             drupal-major: 11
-            drupal-version: 11.2.0
+            drupal-version: 11.4.0
             php-version: 8.3
             php-bound: min
             stability: legacy
@@ -140,12 +140,6 @@ jobs:
             drupal-version: 12
             php-version: 8.5
             php-bound: min
-
-          - name: test-php-max-d12-stable
-            drupal-major: 12
-            drupal-version: 12
-            php-version: 8.5
-            php-bound: max
 
           - name: test-php-min-d12-legacy
             drupal-major: 12
@@ -179,10 +173,15 @@ jobs:
           persist-credentials: false
 
       - name: Upgrade sqlite3
+        env:
+          SQLITE_RELEASE_YEAR: 2024
+          SQLITE_VERSION: 3450300
+          SQLITE_SHA256: b2809ca53124c19c60f42bf627736eae011afdcc205bb48270a5ee9a38191531
         run: |
-          wget https://www.sqlite.org/2024/sqlite-autoconf-3450300.tar.gz -O /tmp/sqlite.tar.gz
+          wget "https://www.sqlite.org/${SQLITE_RELEASE_YEAR}/sqlite-autoconf-${SQLITE_VERSION}.tar.gz" -O /tmp/sqlite.tar.gz
+          echo "${SQLITE_SHA256}  /tmp/sqlite.tar.gz" | sha256sum -c -
           tar -xzf /tmp/sqlite.tar.gz -C /tmp
-          cd /tmp/sqlite-autoconf-3450300
+          cd "/tmp/sqlite-autoconf-${SQLITE_VERSION}"
           ./configure CFLAGS="-DSQLITE_ENABLE_COLUMN_METADATA=1" --prefix=/usr/local
           make && sudo make install
           sudo ldconfig
@@ -217,7 +216,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
-          key: ${{ runner.os }}-composer-${{ matrix.name }}-${{ steps.composer-cache.outputs.month }}-${{ hashFiles('composer.json', 'composer.dev.json') }}
+          key: ${{ runner.os }}-composer-${{ matrix.name }}-${{ steps.composer-cache.outputs.month }}-${{ hashFiles('composer.json', 'scripts/eddy-tooling') }}
           restore-keys: ${{ runner.os }}-composer-${{ matrix.name }}-
 
       - name: Install the tooling

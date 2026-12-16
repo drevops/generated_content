@@ -2,7 +2,6 @@
 
 AGENTS.md          export-ignore
 CLAUDE.md          export-ignore
-THREAT-MODEL.md    export-ignore
 .claude            export-ignore
 .ahoy.yml          export-ignore
 .editorconfig      export-ignore
@@ -10,9 +9,11 @@ THREAT-MODEL.md    export-ignore
 .github            export-ignore
 .gitignore         export-ignore
 .twig-cs-fixer.php export-ignore
+THREAT-MODEL.md    export-ignore
 composer.dev.json  export-ignore
 patches            export-ignore
 phpcs.xml          export-ignore
+phpstan-baseline.neon export-ignore
 phpstan.neon       export-ignore
 phpunit.xml        export-ignore
 rector.php         export-ignore

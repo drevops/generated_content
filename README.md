@@ -18,7 +18,7 @@
 ![PHP 8.3](https://img.shields.io/badge/PHP-8.3-777BB4.svg)
 ![PHP 8.4](https://img.shields.io/badge/PHP-8.4-777BB4.svg)
 ![PHP 8.5](https://img.shields.io/badge/PHP-8.5-777BB4.svg)
-![Drupal 11](https://img.shields.io/badge/Drupal-^11.2-006AA9.svg)
+![Drupal 11](https://img.shields.io/badge/Drupal-^11.4-006AA9.svg)
 ![Drupal 12](https://img.shields.io/badge/Drupal-12-004B7A.svg)
 
 </div>
@@ -155,7 +155,7 @@ Write 1 generator per entity type and bundle. When 2 generators share both, only
 7. Token replacement in strings.
 8. Variations: sets of field values for creating many nodes in bulk.
 
-### Extending generation helper
+### Extend the generation helper
 
 See example of class extension: [`modules/generated_content_example2/src/GeneratedContentExample2Helper.php`](modules/generated_content_example2/src/GeneratedContentExample2Helper.php)
 
