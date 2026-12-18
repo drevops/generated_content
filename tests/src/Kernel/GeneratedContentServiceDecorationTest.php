@@ -69,7 +69,7 @@ class GeneratedContentServiceDecorationTest extends GeneratedContentKernelTestBa
   public function testRepositoryBuildsWithDecoratedEntityTypeManager(): void {
     $this->decorateEntityTypeManager();
 
-    $this->assertInstanceOf(GeneratedContentRepository::class, GeneratedContentRepository::getInstance()->reset());
+    $this->assertSame(GeneratedContentRepository::class, GeneratedContentRepository::getInstance()->reset()::class);
   }
 
   /**

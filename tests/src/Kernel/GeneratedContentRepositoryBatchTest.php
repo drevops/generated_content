@@ -218,7 +218,6 @@ class GeneratedContentRepositoryBatchTest extends GeneratedContentKernelTestBase
     $original = GeneratedContentRepository::getInstance();
     $renewed = $original->reset();
 
-    $this->assertInstanceOf(GeneratedContentRepository::class, $renewed);
     $this->assertNotSame($original, $renewed);
 
     // Subsequent getInstance() returns the renewed instance.

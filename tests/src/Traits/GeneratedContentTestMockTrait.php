@@ -8,9 +8,6 @@ namespace Drupal\Tests\generated_content\Traits;
  * Helper trait for tests.
  *
  * @package Drupal\generated_content\Tests
- *
- * @SuppressWarnings(PHPMD.ElseExpression)
- * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
  */
 trait GeneratedContentTestMockTrait {
 

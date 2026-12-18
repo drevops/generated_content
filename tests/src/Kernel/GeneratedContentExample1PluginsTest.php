@@ -6,7 +6,6 @@ namespace Drupal\Tests\generated_content\Kernel;
 
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\Attributes\Group;
-use Drupal\generated_content\Plugin\GeneratedContent\GeneratedContentPluginInterface;
 use Drupal\generated_content_example1\Plugin\GeneratedContent\TaxonomyTermTags;
 
 /**
@@ -45,11 +44,9 @@ class GeneratedContentExample1PluginsTest extends GeneratedContentKernelTestBase
     /** @var \Drupal\generated_content\Plugin\GeneratedContent\GeneratedContentPluginManager $manager */
     $manager = $this->container->get('plugin.manager.generated_content');
 
-    /** @var \Drupal\generated_content_example1\Plugin\GeneratedContent\TaxonomyTermTags $plugin */
     $plugin = $manager->createInstance('example1_taxonomy_term_tags');
 
     $this->assertInstanceOf(TaxonomyTermTags::class, $plugin);
-    $this->assertInstanceOf(GeneratedContentPluginInterface::class, $plugin);
     $this->assertSame([], $plugin->generate());
   }
 
