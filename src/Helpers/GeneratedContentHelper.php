@@ -999,17 +999,17 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
    *   Optional callback to process values before replacement. The callback
    *   receives a value as it was passed in $replacements and must return
    *   a value. If not provided, a value from $replacements will be used as-is.
-   * @param string $beginToken
+   * @param string $begin_token
    *   Optional string to define token beginning boundary. Defaults to '{'.
-   * @param string $endToken
+   * @param string $end_token
    *   Optional string to define token ending boundary. Defaults to '}'.
    *
    * @return string
    *   String with replaced tokens.
    */
-  public static function replaceTokens(string $string, array $replacements, ?callable $cb = NULL, string $beginToken = '{', string $endToken = '}'): string {
+  public static function replaceTokens(string $string, array $replacements, ?callable $cb = NULL, string $begin_token = '{', string $end_token = '}'): string {
     foreach ($replacements as $k => $v) {
-      $token_name = $beginToken . $k . $endToken;
+      $token_name = $begin_token . $k . $end_token;
       if ($cb && is_callable($cb)) {
         $v = call_user_func($cb, $v);
       }
