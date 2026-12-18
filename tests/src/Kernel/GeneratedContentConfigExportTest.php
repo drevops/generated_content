@@ -6,6 +6,7 @@ namespace Drupal\Tests\generated_content\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests that configuration exports leave out the module.
@@ -15,6 +16,7 @@ use PHPUnit\Framework\Attributes\Group;
  * @covers \Drupal\generated_content\EventSubscriber\GeneratedContentConfigExportSubscriber
  */
 #[Group('generated_content')]
+#[RunTestsInSeparateProcesses]
 class GeneratedContentConfigExportTest extends KernelTestBase {
 
   /**
