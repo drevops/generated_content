@@ -15,8 +15,6 @@ use Drupal\media\Entity\Media;
 
 /**
  * Generates document media entities.
- *
- * @SuppressWarnings(PHPMD.ElseExpression)
  */
 #[GeneratedContent(id: 'example2_media_document', entity_type: 'media', bundle: 'document', weight: 2, helper: GeneratedContentExample2Helper::class)]
 class MediaDocument extends GeneratedContentPluginBase {

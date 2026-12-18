@@ -13,8 +13,6 @@ use Drupal\media\Entity\Media;
 
 /**
  * Generates media image entities.
- *
- * @SuppressWarnings(PHPMD.ElseExpression)
  */
 #[GeneratedContent(id: 'example1_media_image', entity_type: 'media', bundle: 'image', weight: 1)]
 class MediaImage extends GeneratedContentPluginBase {

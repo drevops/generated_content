@@ -16,8 +16,6 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * Admin form to provision generated-content items.
  *
  * @package Drupal\generated_content\Form
- *
- * @SuppressWarnings(PHPMD.CyclomaticComplexity)
  */
 class GeneratedContentForm extends FormBase implements ContainerInjectionInterface {
 

@@ -22,17 +22,6 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * Helper to interact with generated content items.
  *
  * @package \Drupal\generated_content
- *
- * @SuppressWarnings(PHPMD.ExcessiveClassLength)
- * @SuppressWarnings(PHPMD.ExcessivePublicCount)
- * @SuppressWarnings(PHPMD.TooManyMethods)
- * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- * @SuppressWarnings(PHPMD.ElseExpression)
- * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
- * @SuppressWarnings(PHPMD.CyclomaticComplexity)
- * @SuppressWarnings(PHPMD.NPathComplexity)
- * @SuppressWarnings(PHPMD.UnusedFormalParameter)
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  */
 class GeneratedContentHelper implements ContainerInjectionInterface {
 
@@ -1010,7 +999,7 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
   public static function replaceTokens(string $string, array $replacements, ?callable $cb = NULL, string $begin_token = '{', string $end_token = '}'): string {
     foreach ($replacements as $k => $v) {
       $token_name = $begin_token . $k . $end_token;
-      if ($cb && is_callable($cb)) {
+      if ($cb !== NULL) {
         $v = call_user_func($cb, $v);
       }
       if (is_scalar($v)) {
@@ -1082,8 +1071,9 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
    *   table to save execution time and memory consumption when listing large
    *   numbers of terms. Defaults to FALSE.
    *
-   * @return \Drupal\taxonomy\Entity\Term[]
-   *   Array of terms at depth.
+   * @return array<\Drupal\taxonomy\TermInterface|\stdClass>
+   *   Array of terms at depth: entities when $load_entities is TRUE, partial
+   *   term objects otherwise.
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
@@ -1092,7 +1082,7 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
     $depth = max($depth, 0);
 
     // Request 1 level deeper to match how loadTree() calculates max depth.
-    /** @var \Drupal\taxonomy\Entity\Term[] $tree */
+    /** @var array<\Drupal\taxonomy\TermInterface|\stdClass> $tree */
     $tree = static::$entityTypeManager->getStorage('taxonomy_term')->loadTree($vid, 0, $depth + 1, $load_entities);
 
     foreach ($tree as $k => $leaf) {
