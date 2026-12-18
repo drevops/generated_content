@@ -179,7 +179,7 @@ Static content stays the same between deployments, so every page and its alias s
 
 ### Configuration export
 
-With the [Config Filter](https://www.drupal.org/project/config_filter) module enabled, configuration exports leave `generated_content` out of the module list in `core.extension`. The [Config Ignore](https://www.drupal.org/project/config_ignore) module ignores the same entry.
+`drush config:export` and the full export archive leave `generated_content` out of the module list in `core.extension`. The module removes the entry on core's configuration export event, so it needs no other module. The single-item export form reads the active configuration, so it still lists the module. The [Config Ignore](https://www.drupal.org/project/config_ignore) module ignores the same entry.
 
 ## Additional requirements
 

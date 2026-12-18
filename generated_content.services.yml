@@ -11,6 +11,11 @@ services:
     class: Drupal\generated_content\GeneratedContentLogger
     arguments: [ '@messenger', '@logger.factory' ]
 
+  generated_content.config_export_subscriber:
+    class: Drupal\generated_content\EventSubscriber\GeneratedContentConfigExportSubscriber
+    tags:
+      - { name: event_subscriber }
+
   logger.channel.generated_content:
     parent: logger.channel_base
     arguments: [ 'generated_content' ]

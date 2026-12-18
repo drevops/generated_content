@@ -8,14 +8,14 @@ It runs inside 1 site owner's Drupal installation (single-tenant). It is reached
 
 Sites enable it in development, staging and visual-regression environments, not on production sites that hold real user content (assumed). The 2 example submodules under `modules/` ship in the distribution archive and are enabled only on demand (assumed).
 
-`tests/`, `scripts/`, `patches/`, `composer.dev.json`, `.github/` and the lint configs are export-ignored in `.gitattributes` and do not ship. The `Deploy` workflow mirrors this GitHub repository to Drupal.org over SSH. Whether the Drupal.org project has security advisory coverage, which decides the reporting channel in `SECURITY.md`, is not in the repository (assumed).
+`tests/`, `scripts/`, `.github/` and the lint configs are export-ignored in `.gitattributes` and do not ship. The `Deploy` workflow mirrors this GitHub repository to Drupal.org over SSH. Whether the Drupal.org project has security advisory coverage, which decides the reporting channel in `SECURITY.md`, is not in the repository (assumed).
 
 ## Principals
 - P1 Site user without `generate content`: an authenticated account such as a content editor, or a visitor on a site with open registration or uploads (assumed). Controls: entities they create, entity labels, usernames, and the names of managed files they upload into the directories that file field settings allow. Trusted for: nothing in this module.
 - P2 External GitHub contributor: opens pull requests from forks. Controls: pull request code, branch names and titles. Trusted for: nothing; their code runs only in the read-only `Test` jobs.
 - P3 Upstream supply chain: authors of the GitHub Actions, of `drevops/eddy-tooling` and of the Composer packages that CI resolves without a lock file, and the Renovate bot that proposes updates. Controls: code that CI runs. Trusted for: the reviewed, pinned version only (assumed).
 - P4 Site administrator with `generate content`: a role granted the restricted permission. Controls: row selection, the per-row `totals` values and the triggering button on the admin form. Trusted for: creating, deleting and regenerating tracked content in any volume (assumed).
-- P5 Site operator: shell and deployment access to the site. Controls: Drush arguments `entity_type`, `bundle` and `total`; environment variables `GENERATED_CONTENT_CREATE` and `GENERATED_CONTENT_ITEMS`; module install and uninstall; configuration export through Config Filter or Config Ignore. Trusted for: everything on the site.
+- P5 Site operator: shell and deployment access to the site. Controls: Drush arguments `entity_type`, `bundle` and `total`; environment variables `GENERATED_CONTENT_CREATE` and `GENERATED_CONTENT_ITEMS`; module install and uninstall; configuration export, and import through Config Ignore. Trusted for: everything on the site.
 - P6 Generator developer: writes plugins, helper and asset generator subclasses, `hook_generated_content_plugin_alter()` implementations and variation `.inc` files. Controls: every option passed to `GeneratedContentAssetGenerator::generate()` (`filename`, `extension`, `directory`, `use_existing`, `content`), variation paths and log message text. Trusted for: running arbitrary PHP on the site.
 - P7 Maintainer: maintain or admin role on the GitHub repository. Controls: pushes to `1.x` and `2.x`, version tags, repository secrets and variables. Trusted for: releasing to Drupal.org.
 
@@ -102,16 +102,16 @@ Sites enable it in development, staging and visual-regression environments, not 
 - sinks: entity `save()` and `delete()` in generators, including the deletion of an existing account whose name equals `generated_<role>_<n>@example.com` in the example user generator; service replacement of `generated_content.asset_generator` in `GeneratedContentExample2ServiceProvider::alter()`
 
 ### S6 Configuration export filter
-- paths: `src/Plugin/ConfigFilter/**`, `generated_content.module`
+- paths: `src/EventSubscriber/**`, `generated_content.module`
 - reached by: P5
-- input: configuration written during export
+- input: the export storage that core passes to `config.transform.export` subscribers on exports that read `config.storage.export`: `drush config:export` and the full export archive; the single-item export form reads `config.storage` and is not filtered
 - invariants:
-  - I22 `filterWrite()` changes only `core.extension` and removes only the `generated_content` key from its `module` list. Enforced: `src/Plugin/ConfigFilter/GeneratedContentIgnoreFilter.php` `filterWrite()`.
+  - I22 The export transform changes only `core.extension` in the export storage and removes only the `generated_content` key from its `module` list. Enforced: `src/EventSubscriber/GeneratedContentConfigExportSubscriber.php` `onExportTransform()`.
   - I23 The Config Ignore integration adds only `core.extension:module.generated_content`. Enforced: `generated_content.module` `generated_content_config_ignore_settings_alter()`.
 - sinks: exported configuration files
 
 ### S7 CI, release and deployment pipeline
-- paths: `.github/**`, `scripts/eddy-tooling`, `composer.dev.json`, `composer.json`, `renovate.json`, `patches/**`
+- paths: `.github/**`, `scripts/eddy-tooling`, `composer.json`, `renovate.json`
 - reached by: P2, P3, P7
 - input: pull request and push contents, branch and tag names, `workflow_run` event fields, and upstream action and package releases
 - invariants:
