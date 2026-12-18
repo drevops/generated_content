@@ -23,6 +23,7 @@ class GeneratedContentConfigExportTest extends KernelTestBase {
   protected static $modules = [
     'system',
     'user',
+    'file',
     'generated_content',
   ];
 
