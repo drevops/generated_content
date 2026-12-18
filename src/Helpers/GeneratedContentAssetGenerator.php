@@ -15,11 +15,6 @@ use Drupal\file\FileRepositoryInterface;
  * The utility class for generating data.
  *
  * @package Drupal\generated_content
- *
- * @SuppressWarnings(PHPMD.UnusedFormalParameter)
- * @SuppressWarnings(PHPMD.NPathComplexity)
- * @SuppressWarnings(PHPMD.CyclomaticComplexity)
- * @SuppressWarnings(PHPMD.ElseExpression)
  */
 class GeneratedContentAssetGenerator {
 

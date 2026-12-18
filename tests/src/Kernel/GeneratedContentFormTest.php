@@ -7,7 +7,6 @@ namespace Drupal\Tests\generated_content\Kernel;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\Core\Form\FormState;
 use Drupal\Core\Render\Element;
 use Drupal\generated_content\Form\GeneratedContentForm;
@@ -51,8 +50,7 @@ class GeneratedContentFormTest extends GeneratedContentKernelTestBase {
   public function testCreate(): void {
     $form = GeneratedContentForm::create($this->container);
 
-    $this->assertInstanceOf(GeneratedContentForm::class, $form);
-    $this->assertInstanceOf(ContainerInjectionInterface::class, $form);
+    $this->assertSame(GeneratedContentForm::class, $form::class);
   }
 
   /**

@@ -13,8 +13,6 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Base class for GeneratedContent plugins.
- *
- * @SuppressWarnings(PHPMD.NumberOfChildren)
  */
 abstract class GeneratedContentPluginBase extends PluginBase implements GeneratedContentPluginInterface, ContainerFactoryPluginInterface {
 

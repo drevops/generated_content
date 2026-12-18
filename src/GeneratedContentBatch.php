@@ -8,8 +8,6 @@ namespace Drupal\generated_content;
  * Batch processing for generated content items.
  *
  * @package Drupal\generated_content
- *
- * @SuppressWarnings(PHPMD.UnusedFormalParameter)
  */
 class GeneratedContentBatch {
 

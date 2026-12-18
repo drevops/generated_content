@@ -11,8 +11,6 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Batch callbacks that create generated content per entity type and bundle.
- *
- * @SuppressWarnings(PHPMD.UnusedFormalParameter)
  */
 class GeneratedContentBatchService implements ContainerInjectionInterface {
 

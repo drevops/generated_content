@@ -68,7 +68,6 @@ class GeneratedContentHelperTermTreeTest extends GeneratedContentKernelTestBase 
 
     $this->assertCount(3, $terms);
     foreach ($terms as $term) {
-      $this->assertInstanceOf(TermInterface::class, $term);
       $this->assertSame($this->vid, $term->bundle());
     }
   }

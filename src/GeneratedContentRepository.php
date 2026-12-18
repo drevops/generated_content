@@ -22,11 +22,6 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * Repository class to manage generated content items.
  *
  * @package \Drupal\generated_content
- *
- * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
- * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
- * @SuppressWarnings(PHPMD.CyclomaticComplexity)
  */
 class GeneratedContentRepository implements ContainerInjectionInterface {
 

@@ -13,8 +13,6 @@ use Drupal\node\Entity\Node;
  * for bulk content creation.
  *
  * @package Drupal\generated_content
- *
- * @SuppressWarnings(PHPMD.CyclomaticComplexity)
  */
 trait GeneratedContentVariationTrait {
 
@@ -125,11 +123,9 @@ trait GeneratedContentVariationTrait {
     $callbacks = array_filter($functions, fn(string $value): bool => str_starts_with($value, $callback_prefix) && $value !== $postprocess_callback);
 
     foreach ($callbacks as $function) {
-      if (is_callable($function)) {
-        $return = call_user_func($function);
-        if (!empty($return) && is_array($return)) {
-          $variations = array_merge($variations, $return);
-        }
+      $return = call_user_func($function);
+      if (!empty($return) && is_array($return)) {
+        $variations = array_merge($variations, $return);
       }
     }
 
@@ -168,7 +164,7 @@ trait GeneratedContentVariationTrait {
 
     // Post-processors check, for every field, that the variation provides it
     // and that the field exists on the entity.
-    if ($postprocess_callback && is_callable($postprocess_callback)) {
+    if ($postprocess_callback !== NULL) {
       call_user_func($postprocess_callback, $node, $variation, $variation_idx);
     }
 

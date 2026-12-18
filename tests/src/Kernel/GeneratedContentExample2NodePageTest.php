@@ -40,7 +40,6 @@ class GeneratedContentExample2NodePageTest extends GeneratedContentKernelTestBas
    */
   #[DataProvider('dataProviderVariationToFieldsAlias')]
   public function testVariationToFieldsAlias(string $title, string $expected): void {
-    /** @var \Drupal\generated_content_example2\Plugin\GeneratedContent\NodePage $plugin */
     $plugin = $this->container->get('plugin.manager.generated_content')->createInstance('example2_node_page');
     $this->assertInstanceOf(NodePage::class, $plugin);
 

@@ -30,14 +30,12 @@ class GeneratedContentAssetGeneratorUnitTest extends GeneratedContentUnitTestBas
     $module_extension_list = $this->createMock(ModuleExtensionList::class);
     $module_extension_list->expects($this->once())->method('getPath')->with('generated_content')->willReturn(dirname(__DIR__, 3));
 
-    $generator = new GeneratedContentAssetGenerator(
+    new GeneratedContentAssetGenerator(
       $this->createStub(FileSystemInterface::class),
       $this->createStub(EntityTypeManagerInterface::class),
       $this->createStub(FileRepositoryInterface::class),
       $module_extension_list,
     );
-
-    $this->assertInstanceOf(GeneratedContentAssetGenerator::class, $generator);
   }
 
 }

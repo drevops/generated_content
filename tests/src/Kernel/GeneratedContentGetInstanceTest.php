@@ -23,16 +23,13 @@ class GeneratedContentGetInstanceTest extends GeneratedContentKernelTestBase {
    */
   public function testHelperGetInstanceReturnsSubclass(): void {
     $parent = GeneratedContentHelper::getInstance();
-    $this->assertInstanceOf(GeneratedContentHelper::class, $parent);
+    $this->assertSame(GeneratedContentHelper::class, $parent::class);
 
     $child = GeneratedContentHelperTestSubclass::getInstance();
-    $this->assertInstanceOf(GeneratedContentHelperTestSubclass::class, $child);
-    $this->assertNotSame($parent, $child);
+    $this->assertSame(GeneratedContentHelperTestSubclass::class, $child::class);
 
     // Calling parent again should still return parent instance.
-    $parent2 = GeneratedContentHelper::getInstance();
-    $this->assertSame($parent, $parent2);
-    $this->assertNotInstanceOf(GeneratedContentHelperTestSubclass::class, $parent2);
+    $this->assertSame($parent, GeneratedContentHelper::getInstance());
   }
 
   /**
@@ -40,10 +37,10 @@ class GeneratedContentGetInstanceTest extends GeneratedContentKernelTestBase {
    */
   public function testRepositoryGetInstanceReturnsSubclass(): void {
     $parent = GeneratedContentRepository::getInstance();
-    $this->assertInstanceOf(GeneratedContentRepository::class, $parent);
+    $this->assertSame(GeneratedContentRepository::class, $parent::class);
 
     $child = GeneratedContentRepositoryTestSubclass::getInstance();
-    $this->assertInstanceOf(GeneratedContentRepositoryTestSubclass::class, $child);
+    $this->assertSame(GeneratedContentRepositoryTestSubclass::class, $child::class);
   }
 
 }

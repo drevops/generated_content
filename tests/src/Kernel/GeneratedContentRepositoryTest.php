@@ -23,15 +23,12 @@ class GeneratedContentRepositoryTest extends GeneratedContentKernelTestBase {
   public function testSingleton(): void {
     $repository1 = GeneratedContentRepository::getInstance();
     $repository2 = GeneratedContentRepository::getInstance();
-    $repository3 = $repository1;
 
     $this->assertSame($repository1, $repository2);
-    $this->assertSame($repository1, $repository3);
 
     $repository1->reset();
     // Getting an instance after a reset renews the singleton instance.
     $repository3 = GeneratedContentRepository::getInstance();
-    $this->assertSame($repository1, $repository2);
     $this->assertNotSame($repository1, $repository3);
   }
 

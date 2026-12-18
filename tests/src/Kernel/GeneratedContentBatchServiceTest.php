@@ -7,7 +7,6 @@ namespace Drupal\Tests\generated_content\Kernel;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\generated_content\GeneratedContentBatchService;
 use Drupal\generated_content\GeneratedContentRepository;
 use Drupal\taxonomy\Entity\Vocabulary;
@@ -55,8 +54,7 @@ class GeneratedContentBatchServiceTest extends GeneratedContentKernelTestBase {
   public function testCreate(): void {
     $service = GeneratedContentBatchService::create($this->container);
 
-    $this->assertInstanceOf(GeneratedContentBatchService::class, $service);
-    $this->assertInstanceOf(ContainerInjectionInterface::class, $service);
+    $this->assertSame(GeneratedContentBatchService::class, $service::class);
   }
 
   /**
@@ -141,9 +139,7 @@ class GeneratedContentBatchServiceTest extends GeneratedContentKernelTestBase {
       $this->assertFalse($cache->get('generated_content_test_key'));
     }
     else {
-      $hit = $cache->get('generated_content_test_key');
-      $this->assertNotFalse($hit);
-      $this->assertSame('seeded', $hit->data);
+      $this->assertSame('seeded', $cache->get('generated_content_test_key')->data);
     }
   }
 

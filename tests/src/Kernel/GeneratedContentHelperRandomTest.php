@@ -262,14 +262,17 @@ class GeneratedContentHelperRandomTest extends GeneratedContentKernelTestBase {
   public function testRandomBool(): void {
     $helper = GeneratedContentHelper::getInstance();
 
-    $value = $helper::randomBool();
-    $this->assertIsBool($value);
+    // A skew above 100 clamps to 100, so no roll exceeds it.
+    for ($i = 0; $i < 20; $i++) {
+      $this->assertFalse($helper::randomBool(1000));
+    }
 
-    $value = $helper::randomBool(-1000);
-    $this->assertIsBool($value);
-
-    $value = $helper::randomBool(1000);
-    $this->assertIsBool($value);
+    // A skew below 0 clamps to 0, so only a roll of 0 returns FALSE.
+    $trues = 0;
+    for ($i = 0; $i < 200; $i++) {
+      $trues += (int) $helper::randomBool(-1000);
+    }
+    $this->assertGreaterThan(150, $trues);
   }
 
   /**
@@ -285,12 +288,10 @@ class GeneratedContentHelperRandomTest extends GeneratedContentKernelTestBase {
     ];
 
     $values = $helper::randomArrayItems($array, 1);
-    $this->assertIsArray($values);
     $this->assertCount(1, array_intersect($values, $array));
     $this->assertCount(1, array_intersect_key($values, $array));
 
     $values = $helper::randomArrayItems($array, 2);
-    $this->assertIsArray($values);
     $this->assertCount(2, array_intersect($values, $array));
     $this->assertCount(2, array_intersect_key($values, $array));
   }
@@ -415,8 +416,6 @@ class GeneratedContentHelperRandomTest extends GeneratedContentKernelTestBase {
     $helper = GeneratedContentHelper::getInstance();
 
     $range = $helper::randomDateRange('2020-01-01', '2020-12-31');
-    $this->assertArrayHasKey('value', $range);
-    $this->assertArrayHasKey('end_value', $range);
     $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', $range['value']);
     $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', $range['end_value']);
     $this->assertLessThanOrEqual($range['end_value'], $range['value']);
@@ -496,7 +495,7 @@ class GeneratedContentHelperRandomTest extends GeneratedContentKernelTestBase {
   }
 
   /**
-   * Test randomBool() with default skew returns booleans.
+   * Test randomBool() with default skew returns both values.
    */
   public function testRandomBoolDistribution(): void {
     $helper = GeneratedContentHelper::getInstance();
@@ -506,9 +505,8 @@ class GeneratedContentHelperRandomTest extends GeneratedContentKernelTestBase {
       $values[] = $helper::randomBool();
     }
 
-    foreach ($values as $value) {
-      $this->assertIsBool($value);
-    }
+    $this->assertContains(TRUE, $values);
+    $this->assertContains(FALSE, $values);
   }
 
 }

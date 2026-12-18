@@ -13,6 +13,7 @@ THREAT-MODEL.md    export-ignore
 composer.dev.json  export-ignore
 patches            export-ignore
 phpcs.xml          export-ignore
+phpstan-baseline.neon export-ignore
 phpstan.neon       export-ignore
 phpunit.xml        export-ignore
 rector.php         export-ignore

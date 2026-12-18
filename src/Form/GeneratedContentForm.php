@@ -16,8 +16,6 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * Admin form to provision generated-content items.
  *
  * @package Drupal\generated_content\Form
- *
- * @SuppressWarnings(PHPMD.CyclomaticComplexity)
  */
 class GeneratedContentForm extends FormBase implements ContainerInjectionInterface {
 
@@ -281,7 +279,8 @@ class GeneratedContentForm extends FormBase implements ContainerInjectionInterfa
     if ($collection_route) {
       return Link::createFromRoute($label, $collection_route, $route_params, ['query' => $query])->toString();
     }
-    elseif ($path) {
+
+    if ($path) {
       return Link::fromTextAndUrl($label, Url::fromUserInput($path, ['query' => $query]))->toString();
     }
 
