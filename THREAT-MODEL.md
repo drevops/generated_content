@@ -104,7 +104,7 @@ Sites enable it in development, staging and visual-regression environments, not 
 ### S6 Configuration export filter
 - paths: `src/EventSubscriber/**`, `generated_content.module`
 - reached by: P5
-- input: the export storage that core passes to `config.transform.export` subscribers on every configuration export, from Drush or the configuration export pages
+- input: the export storage that core passes to `config.transform.export` subscribers on exports that read `config.storage.export`: `drush config:export` and the full export archive; the single-item export form reads `config.storage` and is not filtered
 - invariants:
   - I22 The export transform changes only `core.extension` in the export storage and removes only the `generated_content` key from its `module` list. Enforced: `src/EventSubscriber/GeneratedContentConfigExportSubscriber.php` `onExportTransform()`.
   - I23 The Config Ignore integration adds only `core.extension:module.generated_content`. Enforced: `generated_content.module` `generated_content_config_ignore_settings_alter()`.
