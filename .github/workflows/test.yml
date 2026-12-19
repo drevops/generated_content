@@ -50,6 +50,7 @@ jobs:
         with:
           node-version: 22
           cache: ${{ github.event_name == 'push' && 'npm' || '' }}
+          package-manager-cache: false
           cache-dependency-path: scripts/eddy-tooling
 
       - name: Setup PHP

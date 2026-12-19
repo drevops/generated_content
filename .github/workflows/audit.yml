@@ -22,8 +22,9 @@ jobs:
     name: Audit repository with OpenSSF Scorecard
 
     # Most Scorecard checks rate repository settings and history, which a pull
-    # request does not change. A fork can't publish the results.
-    if: github.event_name != 'pull_request' && github.event.repository.fork != true
+    # request does not change. A fork can't publish the results, and Scorecard
+    # publishes results only for the default branch.
+    if: github.event_name != 'pull_request' && github.event.repository.fork != true && github.ref_name == github.event.repository.default_branch
 
     runs-on: ubuntu-26.04
 
@@ -93,13 +94,16 @@ jobs:
       - name: Scan code for vulnerabilities with CodeQL
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
 
-      # CodeQL has no PHP analyzer.
+      # CodeQL has no PHP analyzer. Semgrep detects PHP by the '.php' extension,
+      # so Drupal's PHP files are passed as explicit targets.
       - name: Scan code for vulnerabilities with Semgrep
         env:
           SEMGREP_IMAGE: semgrep/semgrep:1.189.0@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40
         run: |
+          mapfile -t drupal_php < <(git ls-files -- '*.module' '*.install' '*.inc' '*.theme' '*.profile' '*.engine')
           docker run --rm -v "${GITHUB_WORKSPACE}:/src" --workdir /src "${SEMGREP_IMAGE}" \
-            semgrep scan --config p/php --metrics=off --sarif --output semgrep.sarif
+            semgrep scan --config p/php --metrics=off --sarif --output semgrep.sarif \
+            --scan-unknown-extensions . "${drupal_php[@]}"
 
       - name: Upload the Semgrep results to code scanning
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7

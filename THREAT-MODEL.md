@@ -122,7 +122,7 @@ Sites enable it in development, staging and visual-regression environments, not 
   - I28 Renovate waits 7 days after a release before it proposes an action update. Enforced: `renovate.json` `minimumReleaseAge`.
   - I29 The author-assignment job, which holds `pull-requests: write`, skips pull requests from forks. Enforced: `.github/workflows/assign-author.yml` `jobs.assign-author.if`.
   - I30 The `audit-code` job runs on pull requests, forks included, and analyzes the code with CodeQL in `build-mode: none` and with a digest-pinned Semgrep image, without executing it. Enforced: `.github/workflows/audit.yml` `jobs.audit-code`.
-  - I31 The `audit-repository` job, which holds `id-token: write` and `security-events: write`, never runs on `pull_request` or in a fork. Enforced: `.github/workflows/audit.yml` `jobs.audit-repository.if`.
+  - I31 The `audit-repository` job, which holds `id-token: write` and `security-events: write`, never runs on `pull_request` or in a fork, and runs only on the default branch. Enforced: `.github/workflows/audit.yml` `jobs.audit-repository.if`.
 - sinks: `vendor/bin/eddy-deploy` pushing over SSH with `DEPLOY_SSH_KEY`; `./scripts/eddy-tooling` running `composer update` in jobs that hold `GITHUB_TOKEN` and, in the deploy job, the deploy secrets; `vendor/bin/eddy-lint-spell` installing CSpell from the tooling's npm lock file in the lint job, whose npm cache is restored and saved only on `push`; `release-drafter` with `contents: write`; the Codecov upload with `CODECOV_TOKEN`; the SARIF uploads to code scanning with `security-events: write`; the Scorecard publish with `id-token: write`
 
 ## Global invariants
