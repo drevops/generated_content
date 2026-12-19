@@ -9,6 +9,7 @@ This guide is for developers working on this extension. Follow it to build a loc
      - PHP 8.3 or newer for Drupal 11
      - PHP 8.5 or newer for Drupal 12
    - Composer
+   - Node.js 22.22.2 or later with npm, for the JavaScript tools that the build installs
    - [Ahoy](https://github.com/ahoy-cli/ahoy)
 2. Clone this repository.
 3. Build the site:
@@ -63,8 +64,8 @@ To build another Drupal version for 1 run, set `DRUPAL_VERSION` when you run the
 # Newest stable Drupal 11 release.
 DRUPAL_VERSION=11 ahoy build
 
-# Newest Drupal 11.2.x patch release.
-DRUPAL_VERSION=11.2.0 ahoy build
+# Newest Drupal 11.4.x patch release.
+DRUPAL_VERSION=11.4.0 ahoy build
 
 # Newest Drupal 11 beta, release candidate or stable release.
 DRUPAL_VERSION=11@beta ahoy build
@@ -151,6 +152,7 @@ The following tools check the codebase. The `drevops/eddy-tooling` package suppl
 - PHPStan analyzes PHP code statically.
 - Drupal Rector finds deprecated PHP code and fixes it.
 - Twig CS Fixer checks Twig templates.
+- CSpell checks the spelling.
 
 To change a configuration file, copy the tooling's version into the project root, edit the copy, then run the build again:
 
@@ -213,6 +215,21 @@ ahoy test-unit -- --group=wip
 ahoy test-unit -- --filter=MyUnitTest::testSomething
 ```
 
+To run PHPUnit directly, run it from `build`. Functional tests request the site at `SIMPLETEST_BASE_URL`, which `phpunit.xml` sets to `http://localhost:8000`. The site can run on another host or port, so export its URL before `cd build`:
+
+```bash
+export WEBSERVER_PORT="$(vendor/bin/eddy-info webserver-port)"
+webserver_host="$(vendor/bin/eddy-info webserver-host)"
+if [ "$webserver_host" = "0.0.0.0" ]; then webserver_host=127.0.0.1; fi
+export SIMPLETEST_BASE_URL="http://${webserver_host}:${WEBSERVER_PORT}"
+export BROWSERTEST_OUTPUT_DIRECTORY="$PWD/.logs/browser_output"
+cd build
+php -d pcov.directory=.. vendor/bin/phpunit \
+  web/modules/custom/generated_content/tests/src/Unit/MyUnitTest.php
+php -d pcov.directory=.. vendor/bin/phpunit --group=wip
+php -d pcov.directory=.. vendor/bin/phpunit --filter=MyUnitTest::testSomething
+```
+
 ## Repository settings
 
 Maintainers turn on these settings in the repository's **Settings**, so the workflows and the release flow in [RELEASING.md](RELEASING.md) run with the least access they need:
@@ -238,3 +255,5 @@ curl -fsSL https://eddy.drevops.com/install > eddy-install.php && php eddy-insta
 ```
 
 [Configure the GitHub repository](https://eddy.drevops.com/installation#configure-the-github-repository) lists the permissions the token needs.
+
+The `Audit` workflow, `audit.yml`, uploads OpenSSF Scorecard, CodeQL and Semgrep results to the **Security** tab. On a private repository, the uploads need GitHub Advanced Security.
