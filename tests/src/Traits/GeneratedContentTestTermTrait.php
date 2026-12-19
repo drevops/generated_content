@@ -45,7 +45,7 @@ trait GeneratedContentTestTermTrait {
    * @param string[]|null $vids
    *   Vids.
    * @param bool $single_vid
-   *   Is sigle vid.
+   *   Is single vid.
    *
    * @return array<mixed>
    *   List terms group by vids.

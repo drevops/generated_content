@@ -1,6 +1,6 @@
 <div align="center">
   <a href="" rel="noopener">
-  <img width=200px height=200px src="https://placehold.jp/000000/ffffff/200x200.png?text=Generated+Content&css=%7B%22border-radius%22%3A%22%20100px%22%7D" alt="Generated Content"></a>
+  <img width=200px height=200px src="logo.png" alt="Generated Content logo"></a>
 </div>
 
 <h1 align="center">Generated Content</h1>
@@ -9,16 +9,17 @@
 
 [![GitHub Issues](https://img.shields.io/github/issues/drevops/generated_content.svg)](https://github.com/drevops/generated_content/issues)
 [![GitHub Pull Requests](https://img.shields.io/github/issues-pr/drevops/generated_content.svg)](https://github.com/drevops/generated_content/pulls)
-[![Test](https://github.com/drevops/generated_content/actions/workflows/test.yml/badge.svg)](https://github.com/drevops/generated_content/actions/workflows/test.yml)
+[![Build, test and deploy](https://github.com/drevops/generated_content/actions/workflows/test.yml/badge.svg)](https://github.com/drevops/generated_content/actions/workflows/test.yml)
 [![codecov](https://codecov.io/gh/drevops/generated_content/graph/badge.svg)](https://codecov.io/gh/drevops/generated_content)
 ![GitHub release (latest by date)](https://img.shields.io/github/v/release/drevops/generated_content)
 ![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-orange.svg)
 ![Renovate](https://img.shields.io/badge/renovate-enabled-green?logo=renovatebot)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/drevops/generated_content/badge)](https://scorecard.dev/viewer/?uri=github.com/drevops/generated_content)
 
 ![PHP 8.3](https://img.shields.io/badge/PHP-8.3-777BB4.svg)
 ![PHP 8.4](https://img.shields.io/badge/PHP-8.4-777BB4.svg)
 ![PHP 8.5](https://img.shields.io/badge/PHP-8.5-777BB4.svg)
-![Drupal 11](https://img.shields.io/badge/Drupal-^11.2-006AA9.svg)
+![Drupal 11](https://img.shields.io/badge/Drupal-^11.4-006AA9.svg)
 ![Drupal 12](https://img.shields.io/badge/Drupal-12-004B7A.svg)
 
 [![Vortex Ecosystem](https://img.shields.io/badge/%F0%9F%8C%80-Vortex%20Ecosystem-2C5A68?style=for-the-badge&labelColor=65ACBC)](https://github.com/drevops/vortex)

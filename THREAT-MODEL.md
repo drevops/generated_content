@@ -8,7 +8,7 @@ It runs inside 1 site owner's Drupal installation (single-tenant). It is reached
 
 Sites enable it in development, staging and visual-regression environments, not on production sites that hold real user content (assumed). The 2 example submodules under `modules/` ship in the distribution archive and are enabled only on demand (assumed).
 
-`tests/`, `scripts/`, `.github/` and the lint configs are export-ignored in `.gitattributes` and do not ship. The `Deploy` workflow mirrors this GitHub repository to Drupal.org over SSH. Whether the Drupal.org project has security advisory coverage, which decides the reporting channel in `SECURITY.md`, is not in the repository (assumed).
+`tests/`, `scripts/`, `.github/`, the lint configs, the CSpell word list, the npm and Composer dev files and `patches/` are export-ignored in `.gitattributes` and do not ship. The `Deploy` workflow mirrors this GitHub repository to Drupal.org over SSH. Whether the Drupal.org project has security advisory coverage, which decides the reporting channel in `SECURITY.md`, is not in the repository (assumed).
 
 ## Principals
 - P1 Site user without `generate content`: an authenticated account such as a content editor, or a visitor on a site with open registration or uploads (assumed). Controls: entities they create, entity labels, usernames, and the names of managed files they upload into the directories that file field settings allow. Trusted for: nothing in this module.
@@ -17,7 +17,7 @@ Sites enable it in development, staging and visual-regression environments, not 
 - P4 Site administrator with `generate content`: a role granted the restricted permission. Controls: row selection, the per-row `totals` values and the triggering button on the admin form. Trusted for: creating, deleting and regenerating tracked content in any volume (assumed).
 - P5 Site operator: shell and deployment access to the site. Controls: Drush arguments `entity_type`, `bundle` and `total`; environment variables `GENERATED_CONTENT_CREATE` and `GENERATED_CONTENT_ITEMS`; module install and uninstall; configuration export, and import through Config Ignore. Trusted for: everything on the site.
 - P6 Generator developer: writes plugins, helper and asset generator subclasses, `hook_generated_content_plugin_alter()` implementations and variation `.inc` files. Controls: every option passed to `GeneratedContentAssetGenerator::generate()` (`filename`, `extension`, `directory`, `use_existing`, `content`), variation paths and log message text. Trusted for: running arbitrary PHP on the site.
-- P7 Maintainer: maintain or admin role on the GitHub repository. Controls: pushes to `1.x` and `2.x`, version tags, repository secrets and variables. Trusted for: releasing to Drupal.org.
+- P7 Maintainer: maintain or admin role on the GitHub repository. Controls: pushes to the major branches that match `[0-9]+.x`, such as `2.x`, version tags, repository secrets and variables. Trusted for: releasing to Drupal.org.
 
 ## Assets
 - A1 Entities and user accounts that the module did not generate: losing them through Delete, Regenerate, uninstall or a generator is data loss on the owner's site.
@@ -121,7 +121,9 @@ Sites enable it in development, staging and visual-regression environments, not 
   - I27 Every checkout sets `persist-credentials: false`, and every third-party action is pinned to a full commit SHA. Enforced: `.github/workflows/*.yml` `uses:`.
   - I28 Renovate waits 7 days after a release before it proposes an action update. Enforced: `renovate.json` `minimumReleaseAge`.
   - I29 The author-assignment job, which holds `pull-requests: write`, skips pull requests from forks. Enforced: `.github/workflows/assign-author.yml` `jobs.assign-author.if`.
-- sinks: `vendor/bin/eddy-deploy` pushing over SSH with `DEPLOY_SSH_KEY`; `./scripts/eddy-tooling` running `composer update` in jobs that hold `GITHUB_TOKEN` and, in the deploy job, the deploy secrets; `release-drafter` with `contents: write`; the Codecov upload with `CODECOV_TOKEN`
+  - I30 The `audit-code` job runs on pull requests, forks included, and analyzes the code with CodeQL in `build-mode: none` and with a digest-pinned Semgrep image, without executing it. Enforced: `.github/workflows/audit.yml` `jobs.audit-code`.
+  - I31 The `audit-repository` job, which holds `id-token: write` and `security-events: write`, never runs on `pull_request` or in a fork, and runs only on the default branch. Enforced: `.github/workflows/audit.yml` `jobs.audit-repository.if`.
+- sinks: `vendor/bin/eddy-deploy` pushing over SSH with `DEPLOY_SSH_KEY`; `./scripts/eddy-tooling` running `composer update` in jobs that hold `GITHUB_TOKEN` and, in the deploy job, the deploy secrets; `vendor/bin/eddy-lint-spell` installing CSpell from the tooling's npm lock file in the lint job, whose npm cache is restored and saved only on `push`; `release-drafter` with `contents: write`; the Codecov upload with `CODECOV_TOKEN`; the SARIF uploads to code scanning with `security-events: write`; the Scorecard publish with `id-token: write`
 
 ## Global invariants
 - G1 Delete, Regenerate and uninstall delete only entities whose `entity_type`, `bundle` and `entity_id` are rows in the `generated_content` table. Enforced: `src/GeneratedContentRepository.php` `removeTrackedEntities()`, `removeSingle()`, `removeAll()`; `generated_content.install` `generated_content_uninstall()`.
