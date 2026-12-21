@@ -1,6 +1,6 @@
 # Contributing
 
-This guide is for developers working on this extension. Follow it to build a local Drupal site with the extension, check the coding standards and run the tests.
+This guide is for developers working on this extension. Follow it to build a local Drupal site with the extension, check the coding standards, run the tests and submit a change.
 
 ## Local development
 
@@ -96,7 +96,7 @@ The build installs [`cweagans/composer-patches`](https://github.com/cweagans/com
 }
 ```
 
-A patch that no longer applies fails the build. `scripts/eddy-tooling` applies the patches declared for `drevops/eddy-tooling` when it installs the tooling into `vendor/`, so those patches stay out of the build.
+A patch that no longer applies fails the build. `scripts/eddy-tooling` applies the patches declared for `drevops/eddy-tooling` when it installs the tooling into `vendor/`, so those patches stay out of the build. Give each remote patch for `drevops/eddy-tooling` a `sha256` key with the checksum of the patch file, or `scripts/eddy-tooling` stops.
 
 `composer.json` ships with the extension, so a site that installs the extension with composer-patches 2.x applies the patches declared there too. That site has no `patches/` directory, so reference each patch in `composer.json` by a public URL.
 
@@ -229,6 +229,27 @@ php -d pcov.directory=.. vendor/bin/phpunit \
 php -d pcov.directory=.. vendor/bin/phpunit --group=wip
 php -d pcov.directory=.. vendor/bin/phpunit --filter=MyUnitTest::testSomething
 ```
+
+## Submit a change
+
+To report a bug or suggest a feature, open an issue in the [issue queue](https://github.com/drevops/generated_content/issues). Report a security vulnerability privately, as [SECURITY.md](SECURITY.md) describes.
+
+Every change comes with tests. A new feature adds tests that cover it, and a bug fix adds a test that fails without the fix.
+
+To submit a change:
+
+1. Fork the repository, or create a branch in it if you have write access.
+2. Make the change and add its tests.
+3. Check the coding standards with `ahoy lint`, and run the tests with `ahoy test`.
+4. Open a pull request against the default branch.
+   The pull request template starts the description with `Closes #`. Add the number of the issue that the change resolves.
+
+CI runs the `Test` workflow, `test.yml`, on the pull request. Its `Test` checks build the site on each Drupal major that the extension supports.
+The `Test` checks run the PHPUnit tests on that site.
+The `Lint` checks run the coding standards tools.
+A maintainer merges the pull request after every check passes and the review is done.
+
+The `Audit` workflow, `audit.yml`, scans the code of the pull request with CodeQL and Semgrep in its `Audit code with CodeQL and Semgrep` check.
 
 ## Repository settings
 
