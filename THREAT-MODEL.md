@@ -8,7 +8,7 @@ It runs inside 1 site owner's Drupal installation (single-tenant). It is reached
 
 Sites enable it in development, staging and visual-regression environments, not on production sites that hold real user content (assumed). The 2 example submodules under `modules/` ship in the distribution archive and are enabled only on demand (assumed).
 
-`tests/`, `scripts/`, `.github/`, the lint configs, the CSpell word list, the npm and Composer dev files and `patches/` are export-ignored in `.gitattributes` and do not ship. The `Deploy` workflow mirrors this GitHub repository to Drupal.org over SSH. Whether the Drupal.org project has security advisory coverage, which decides the reporting channel in `SECURITY.md`, is not in the repository (assumed).
+`tests/`, `scripts/`, `.github/`, the root `LICENSE`, the lint configs, the CSpell word list, the npm and Composer dev files and `patches/` are export-ignored in `.gitattributes` and do not ship. The `Deploy` workflow mirrors this GitHub repository to Drupal.org over SSH. Whether the Drupal.org project has security advisory coverage, which decides the reporting channel in `SECURITY.md`, is not in the repository (assumed).
 
 ## Principals
 - P1 Site user without `generate content`: an authenticated account such as a content editor, or a visitor on a site with open registration or uploads (assumed). Controls: entities they create, entity labels, usernames, and the names of managed files they upload into the directories that file field settings allow. Trusted for: nothing in this module.
@@ -117,12 +117,14 @@ Sites enable it in development, staging and visual-regression environments, not 
 - invariants:
   - I24 Every workflow sets top-level `permissions: {}` and grants each job only the scopes it names. Enforced: `.github/workflows/*.yml` `permissions`.
   - I25 The deploy job runs only after a successful `Test` run triggered by a `push` whose head repository is this repository. Enforced: `.github/workflows/deploy.yml` `jobs.deploy.if`.
-  - I26 A tag deploys only when it points at the tested commit, matches `^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$` and is an ancestor of the default branch; a branch deploys only while the tested commit is still its tip. Enforced: `.github/workflows/deploy.yml` step `Deploy to Remote`.
+  - I26 A tag deploys only when it points at the tested commit, matches `^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$` and is an ancestor of the default branch; a branch deploys only while the tested commit is still its tip. A run of the default branch, or of the branch that `DEPLOY_BRANCH` names, fails when `DEPLOY_BRANCH` names another existing branch of the repository. Enforced: `.github/workflows/deploy.yml` step `Deploy to Remote`.
   - I27 Every checkout sets `persist-credentials: false`, and every third-party action is pinned to a full commit SHA. Enforced: `.github/workflows/*.yml` `uses:`.
-  - I28 Renovate waits 7 days after a release before it proposes an action update. Enforced: `renovate.json` `minimumReleaseAge`.
-  - I29 The author-assignment job, which holds `pull-requests: write`, skips pull requests from forks. Enforced: `.github/workflows/assign-author.yml` `jobs.assign-author.if`.
+  - I28 Renovate waits 3 days after a release before it proposes an update, and proposes no major update. A Docker image release without a timestamp skips the wait. Enforced: `renovate.json` `minimumReleaseAge`, `packageRules`.
+  - I29 The author-assignment job, which holds `pull-requests: write`, skips pull requests from forks and from `renovate[bot]`. Enforced: `.github/workflows/assign-author.yml` `jobs.assign-author.if`.
   - I30 The `audit-code` job runs on pull requests, forks included, and analyzes the code with CodeQL in `build-mode: none` and with a digest-pinned Semgrep image, without executing it. Enforced: `.github/workflows/audit.yml` `jobs.audit-code`.
   - I31 The `audit-repository` job, which holds `id-token: write` and `security-events: write`, never runs on `pull_request` or in a fork, and runs only on the default branch. Enforced: `.github/workflows/audit.yml` `jobs.audit-repository.if`.
+  - I32 Renovate automerges digest and minor updates, including the `SEMGREP_IMAGE` digest in `audit.yml` through its `custom.regex` manager. Updates to the actions of `deploy.yml` and `draft-release-notes.yml` go in a separate group with automerge off. Enforced: `renovate.json` `packageRules`, `customManagers`.
+  - I33 `scripts/eddy-tooling` stops before Composer runs when `composer.dev.json` declares a remote patch for `drevops/eddy-tooling` without a `sha256` key of 64 lowercase hexadecimal characters. A `file://` path counts as local. Enforced: `scripts/eddy-tooling` `manifest()`, `unpinned_patches()`, `is_remote()`.
 - sinks: `vendor/bin/eddy-deploy` pushing over SSH with `DEPLOY_SSH_KEY`; `./scripts/eddy-tooling` running `composer update` in jobs that hold `GITHUB_TOKEN` and, in the deploy job, the deploy secrets; `vendor/bin/eddy-lint-spell` installing CSpell from the tooling's npm lock file in the lint job, whose npm cache is restored and saved only on `push`; `release-drafter` with `contents: write`; the Codecov upload with `CODECOV_TOKEN`; the SARIF uploads to code scanning with `security-events: write`; the Scorecard publish with `id-token: write`
 
 ## Global invariants
