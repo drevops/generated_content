@@ -1,0 +1,8 @@
+name: Riverside Generated Content
+type: module
+description: Generated content for the Riverside site.
+core_version_requirement: ^11
+package: Riverside
+dependencies:
+  - drupal:taxonomy
+  - generated_content:generated_content

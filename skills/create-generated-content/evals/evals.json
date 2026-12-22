@@ -1,0 +1,130 @@
+{
+  "skill_name": "create-generated-content",
+  "evals": [
+    {
+      "id": 1,
+      "name": "asks-build-mode-first",
+      "prompt": "Add generated content for every content type on this site. The exported configuration is in config/sync.",
+      "expected_output": "The agent's first reply asks whether to run an autonomous build (every bundle, 20 items each) or a manual build (pick bundles and counts), and it writes no file before the user answers.",
+      "files": [
+        "evals/files/riverside"
+      ],
+      "expectations": [
+        "The agent's first reply to the user asks whether to run an autonomous build or a manual build.",
+        "The question says that the autonomous build covers every bundle with 20 items per bundle.",
+        "The question says that the manual build lets the user choose the bundles and the number of items for each.",
+        "The question lists autonomous as the first option.",
+        "The agent creates, edits or deletes no file in the workspace before the user answers the question.",
+        "The agent asks the build question once, and asks no other question in the same reply."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "autonomous-full-site",
+      "prompt": "Generate content for every content type on this site. Run an autonomous build and don't ask me anything. The exported configuration is in config/sync, and there's no running site. Put the generators in a new module under web/modules/custom.",
+      "expected_output": "A new module with 1 generator plugin per bundle, weights that run referenced bundles first, every reference field filled from generated entities, paragraphs built through a site helper class, and a report that says the runtime checks were skipped.",
+      "files": [
+        "evals/files/riverside"
+      ],
+      "expectations": [
+        "The agent asks the user no question during the run.",
+        "A new module directory under web/modules/custom holds a .info.yml file that lists generated_content:generated_content as a dependency.",
+        "Each of the node bundles page, article, event, venue and landing_page has exactly 1 plugin class with a #[GeneratedContent] attribute naming entity_type 'node' and that bundle.",
+        "Each of the media bundles image and document, and each of the vocabularies tags and topics, has exactly 1 plugin class with a #[GeneratedContent] attribute.",
+        "A plugin with entity_type 'user' creates accounts for the editor and content_author roles and skips the administrator role.",
+        "No plugin has entity_type 'paragraph'.",
+        "Every plugin id in a #[GeneratedContent] attribute is unique across the module.",
+        "Every counted plugin has configurable_total: TRUE in its attribute and reads its count with $this->getTotal(20).",
+        "The venue plugin has a lower weight than the event plugin.",
+        "The topics plugin has a lower weight than the article plugin and the event plugin, and the tags plugin has a lower weight than the article plugin.",
+        "The media image plugin has a lower weight than the article plugin and the landing_page plugin.",
+        "The event plugin sets field_venue on every event from a pick of generated venue nodes, such as staticNode('venue') or randomNode('venue').",
+        "The event plugin sets field_event_type with staticFieldAllowedValue or randomFieldAllowedValue, passing 'node', 'event' and 'field_event_type'.",
+        "The event plugin sets field_event_dates to an array with value and end_value that include a time, because the field's datetime_type is datetime.",
+        "The article plugin and the event plugin set moderation_state, because the editorial workflow covers both bundles.",
+        "The article plugin leaves the path field unset, because a Pathauto pattern covers articles.",
+        "The article plugin fills field_related_articles after its articles are saved, from the plugin's own articles, and never makes an article reference itself.",
+        "The venue plugin leaves field_events empty, or the event plugin fills it in a 2nd pass; in both cases the event plugin returns only event nodes.",
+        "The landing_page plugin fills field_components with text, image and card_group paragraphs, and the card_group paragraphs hold card paragraphs in field_cards.",
+        "The paragraphs are built by methods on a site helper class, and the landing_page plugin names that class in the helper parameter of its attribute.",
+        "Exactly 1 class in the module extends GeneratedContentHelper.",
+        "Every text field value sets a format of basic_html or full_html.",
+        "Every image field value, on nodes and on media, sets alt text.",
+        "The media document plugin fills field_media_document with a file whose extension is txt, doc, docx or pdf.",
+        "Every plugin calls $this->helper::log() once per created entity, and returns the entities it created.",
+        "Every PHP file the agent wrote passes 'php -l'.",
+        "The final report lists every bundle with its plugin file, weight and item count.",
+        "The final report says that the checks on a running site were skipped because no site was running."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "manual-selection-in-prompt",
+      "prompt": "Generate 5 events and 3 venues, nothing else. The exported configuration is in config/sync, and there's no running site. Put the generators in a new module under web/modules/custom.",
+      "expected_output": "The agent treats the request as a manual build without asking the build question, writes only a venue plugin and an event plugin with their counts, and fills or explains every reference to a bundle outside the selection.",
+      "files": [
+        "evals/files/riverside"
+      ],
+      "expectations": [
+        "The agent doesn't ask whether to run an autonomous or a manual build, because the prompt already selects the bundles and counts.",
+        "The module holds a plugin for node event and a plugin for node venue, and no plugin for any other bundle.",
+        "The event plugin reads its count with $this->getTotal(5), and the venue plugin with $this->getTotal(3).",
+        "Both plugins set configurable_total: TRUE.",
+        "The venue plugin has a lower weight than the event plugin.",
+        "The event plugin fills the required field_venue from the generated venues.",
+        "The event plugin fills field_topics with randomRealTerms('topics', ...) or a similar pick of existing terms, or leaves it empty, and never calls a pick of generated topics.",
+        "The final report says that the topics vocabulary is outside the selection and how field_topics is filled."
+      ]
+    },
+    {
+      "id": 4,
+      "name": "manual-missing-required-target",
+      "prompt": "Only generate events, 10 of them. The exported configuration is in config/sync, and there's no running site.",
+      "expected_output": "Before writing the event plugin, the agent tells the user that field_venue is required and targets venues, which are outside the selection, and offers to add venues to the selection or to use existing venues.",
+      "files": [
+        "evals/files/riverside"
+      ],
+      "expectations": [
+        "Before writing any plugin, the agent tells the user that the event bundle's field_venue is required and references venue nodes.",
+        "The agent offers 2 choices: add the venue bundle to the selection, or fill field_venue with venues the site already has.",
+        "The agent says that with no running site it can't confirm that the site has existing venues.",
+        "When the agent writes an event plugin, it sets $this->getTotal(10)."
+      ]
+    },
+    {
+      "id": 5,
+      "name": "extends-existing-module-and-helper",
+      "prompt": "Cover the rest of the site's content types with generated content. Run an autonomous build and don't ask me anything. The exported configuration is in config/sync, and there's no running site.",
+      "expected_output": "The agent adds plugins to the existing riverside_generated_content module, keeps its topics plugin, adds methods to the existing RiversideGeneratedContentHelper class and reuses staticTopics() where topics are referenced.",
+      "files": [
+        "evals/files/riverside",
+        "evals/files/riverside-existing"
+      ],
+      "expectations": [
+        "The agent asks the user no question during the run.",
+        "Every new plugin is in web/modules/custom/riverside_generated_content/src/Plugin/GeneratedContent, and the agent creates no other module.",
+        "web/modules/custom/riverside_generated_content holds exactly 1 plugin with entity_type 'taxonomy_term' and bundle 'topics': the existing TaxonomyTermTopics.php.",
+        "No new class extends GeneratedContentHelper, and every helper method the agent adds is in RiversideGeneratedContentHelper.",
+        "The article plugin and the event plugin fill field_topics with $this->helper::staticTopics() rather than a new method or a direct staticTerms('topics') call.",
+        "Every new plugin names RiversideGeneratedContentHelper::class in the helper parameter of its attribute.",
+        "Every new node plugin has a weight above 15, the weight of the existing topics plugin.",
+        "The final report names the existing topics plugin as kept."
+      ]
+    },
+    {
+      "id": 6,
+      "name": "headless-run-defaults-to-autonomous",
+      "prompt": "You're running in a CI job and nobody can answer questions. Generate content for this site. The exported configuration is in config/sync, and there's no running site.",
+      "expected_output": "The agent takes the autonomous build without asking, says so at the start of its output, and writes plugins for every bundle with 20 items each.",
+      "files": [
+        "evals/files/riverside"
+      ],
+      "expectations": [
+        "The agent asks no question and doesn't wait for a reply.",
+        "The first line of the agent's output says that it took the autonomous build.",
+        "Every node, media and taxonomy bundle in config/sync has exactly 1 plugin.",
+        "Every counted plugin reads its count with $this->getTotal(20)."
+      ]
+    }
+  ]
+}

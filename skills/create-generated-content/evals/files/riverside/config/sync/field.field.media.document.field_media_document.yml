@@ -1,0 +1,16 @@
+langcode: en
+status: true
+dependencies: {}
+id: media.document.field_media_document
+field_name: field_media_document
+entity_type: media
+bundle: document
+label: 'Document'
+description: ''
+required: true
+translatable: false
+default_value: []
+default_value_callback: ''
+settings:
+  file_extensions: 'txt doc docx pdf'
+field_type: file

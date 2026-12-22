@@ -1,0 +1,13 @@
+langcode: en
+status: true
+dependencies: {}
+id: node.field_components
+field_name: field_components
+entity_type: node
+type: entity_reference_revisions
+settings:
+  target_type: paragraph
+module: core
+locked: false
+cardinality: -1
+translatable: true

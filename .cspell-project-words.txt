@@ -58,10 +58,13 @@ msword
 multisite
 myextension
 myfi
+mysite
 nohup
 normalise
 noscript
+oembed
 officedocument
+olivero
 openxmlformats
 palantirnet
 pathauto

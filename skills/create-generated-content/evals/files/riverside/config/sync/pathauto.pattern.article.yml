@@ -1,0 +1,11 @@
+langcode: en
+status: true
+dependencies: {}
+id: article
+label: Article
+type: 'canonical_entities:node'
+pattern: '/news/[node:title]'
+selection_criteria: {}
+selection_logic: and
+weight: -5
+relationships: {}

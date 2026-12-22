@@ -1,0 +1,13 @@
+langcode: en
+status: true
+dependencies: {}
+id: paragraph.field_cards
+field_name: field_cards
+entity_type: paragraph
+type: entity_reference_revisions
+settings:
+  target_type: paragraph
+module: core
+locked: false
+cardinality: -1
+translatable: true

@@ -1,0 +1,14 @@
+langcode: en
+status: true
+dependencies: {}
+id: node.field_image
+field_name: field_image
+entity_type: node
+type: image
+settings:
+  target_type: file
+  uri_scheme: public
+module: core
+locked: false
+cardinality: 1
+translatable: true

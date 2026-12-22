@@ -1,0 +1,18 @@
+langcode: en
+status: true
+dependencies: {}
+id: node.page.body
+field_name: body
+entity_type: node
+bundle: page
+label: 'Body'
+description: ''
+required: false
+translatable: false
+default_value: []
+default_value_callback: ''
+settings:
+  allowed_formats:
+    - basic_html
+    - full_html
+field_type: text_with_summary
