@@ -14,7 +14,7 @@ Each `random*` and `static*` pick returns entities that a plugin generated, eith
 | Media | `randomMediaItem(?string $bundle)`, `randomMediaItems(?string $bundle, ?int $count)` | `staticMediaItem(?string $bundle)`, `staticMediaItems(?string $bundle, ?int $count)` | `randomRealMediaItem(?string $bundle)`, `randomRealMediaItems(?string $bundle, ?int $count)` |
 | File | `randomFile(?string $extension)`, `randomFiles(?string $extension, ?int $count)` | `staticFile(?string $extension)`, `staticFiles(?string $extension, ?int $count)` | `randomRealFile(?string $extension)`, `randomRealFiles(?string $extension, ?int $count)` |
 
-A singular pick returns `NULL` when it finds nothing, and a plural pick returns an empty array. The `random*` plural picks return 5 items when the count is omitted. The `static*` plural picks return every item.
+A singular pick returns `NULL` when it finds nothing, and a plural pick returns an empty array. The `random*` and `randomReal*` plural picks return 5 items when the count is omitted. `randomUsers()`, `randomRealUsers()` and the `static*` plural picks return every item.
 
 ## Field values
 
