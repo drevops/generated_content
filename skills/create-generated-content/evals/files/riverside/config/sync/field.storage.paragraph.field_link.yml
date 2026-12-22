@@ -1,0 +1,12 @@
+langcode: en
+status: true
+dependencies: {}
+id: paragraph.field_link
+field_name: field_link
+entity_type: paragraph
+type: link
+settings: {}
+module: core
+locked: false
+cardinality: 1
+translatable: true

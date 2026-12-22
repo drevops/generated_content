@@ -1,0 +1,12 @@
+langcode: en
+status: true
+dependencies: {}
+id: node.body
+field_name: body
+entity_type: node
+type: text_with_summary
+settings: {}
+module: core
+locked: false
+cardinality: 1
+translatable: true

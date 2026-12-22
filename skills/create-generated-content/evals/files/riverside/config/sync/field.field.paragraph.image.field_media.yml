@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies: {}
+id: paragraph.image.field_media
+field_name: field_media
+entity_type: paragraph
+bundle: image
+label: 'Media'
+description: ''
+required: true
+translatable: false
+default_value: []
+default_value_callback: ''
+settings:
+  handler: 'default:media'
+  handler_settings:
+    target_bundles:
+      image: image
+    auto_create: false
+field_type: entity_reference

@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies: {}
+id: node.event.field_venue
+field_name: field_venue
+entity_type: node
+bundle: event
+label: 'Venue'
+description: ''
+required: true
+translatable: false
+default_value: []
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    target_bundles:
+      venue: venue
+    auto_create: false
+field_type: entity_reference

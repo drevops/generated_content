@@ -1,0 +1,13 @@
+langcode: en
+status: true
+dependencies: {}
+id: node.field_venue
+field_name: field_venue
+entity_type: node
+type: entity_reference
+settings:
+  target_type: node
+module: core
+locked: false
+cardinality: 1
+translatable: true

@@ -1,0 +1,12 @@
+{
+    "name": "acme/riverside",
+    "description": "Riverside events site.",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "drupal/core-recommended": "^11.4",
+        "drupal/generated_content": "^2",
+        "drupal/paragraphs": "^1.19",
+        "drupal/pathauto": "^1.13"
+    }
+}

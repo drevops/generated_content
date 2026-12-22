@@ -1,0 +1,22 @@
+langcode: en
+status: true
+dependencies: {}
+id: node.landing_page.field_components
+field_name: field_components
+entity_type: node
+bundle: landing_page
+label: 'Components'
+description: ''
+required: true
+translatable: false
+default_value: []
+default_value_callback: ''
+settings:
+  handler: 'default:paragraph'
+  handler_settings:
+    target_bundles:
+      text: text
+      image: image
+      card_group: card_group
+    negate: 0
+field_type: entity_reference_revisions

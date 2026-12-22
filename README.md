@@ -38,6 +38,7 @@
 - **Generation helper** - Build field values, files, term trees, menu trees and node variations from a helper class you can extend.
 - **Tracked entities** - Delete or regenerate only the content the module created, and reference earlier generated entities in later generators.
 - **3 ways to run** - Generate content from an administration page, a Drush command or a module install.
+- **Agent skill** - Let a coding agent write the generators for every bundle on your site, with references between them resolved.
 
 ## Installation
 
@@ -204,6 +205,34 @@ None.
 
 - [Example module 1](modules/generated_content_example1) - Generators for files, image media and users.
 - [Example module 2](modules/generated_content_example2) - Generators for pages, articles, document media and tags, with a custom helper, a custom asset type and node variations.
+
+## Agent skill
+
+The module ships an agent skill, [`create-generated-content`](skills/create-generated-content/SKILL.md), that writes generator plugins for your site. An agent that follows it reads your site's bundles and fields, writes 1 plugin per bundle, and orders the plugins so referenced entities exist first. It keeps value builders that several plugins share in 1 helper class. Before it writes anything, it asks whether to generate every bundle with 20 items each, or only the bundles and counts you pick.
+
+The skill uses the `SKILL.md` format that Claude Code, Codex and other coding agents read. The commands in this section use `web/modules/contrib/generated_content`, the module's path on a site with a `web` document root. When your site's path differs, find it from your project root and use it in place of that path:
+
+```bash
+find . -name generated_content.info.yml -not -path '*/node_modules/*'
+```
+
+Make the skill available to your agent in 1 of these ways:
+
+- For Claude Code, link the skill into `.claude/skills/` from your project root:
+
+    ```bash
+    mkdir -p .claude/skills
+    ln -s ../../web/modules/contrib/generated_content/skills/create-generated-content .claude/skills/create-generated-content
+    ```
+
+- For an agent that loads skills from `.agents/skills/`, run the same commands with `.agents/skills` in place of `.claude/skills`.
+- For any other agent, add this line to your project's `AGENTS.md`:
+
+    ```markdown
+    When asked to generate content for the site, follow web/modules/contrib/generated_content/skills/create-generated-content/SKILL.md.
+    ```
+
+Then ask the agent to generate content for your site. The skill's [evals](skills/create-generated-content/evals/README.md) measure how well an agent follows it.
 
 ## Contributing
 

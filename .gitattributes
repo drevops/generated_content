@@ -11,6 +11,7 @@ CLAUDE.md          export-ignore
 /LICENSE           export-ignore
 renovate.json      export-ignore
 scripts            export-ignore
+skills/*/evals     export-ignore
 tests              export-ignore
 
 # Files that a new project doesn't have, such as a tool configuration that

@@ -1,0 +1,17 @@
+langcode: en
+status: true
+dependencies: {}
+id: node.venue.field_capacity
+field_name: field_capacity
+entity_type: node
+bundle: venue
+label: 'Capacity'
+description: ''
+required: false
+translatable: false
+default_value: []
+default_value_callback: ''
+settings:
+  min: 10
+  max: 5000
+field_type: integer

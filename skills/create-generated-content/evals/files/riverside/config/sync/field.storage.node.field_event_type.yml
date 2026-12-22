@@ -1,0 +1,22 @@
+langcode: en
+status: true
+dependencies: {}
+id: node.field_event_type
+field_name: field_event_type
+entity_type: node
+type: list_string
+settings:
+  allowed_values:
+    -
+      value: workshop
+      label: Workshop
+    -
+      value: talk
+      label: Talk
+    -
+      value: festival
+      label: Festival
+module: core
+locked: false
+cardinality: 1
+translatable: true
