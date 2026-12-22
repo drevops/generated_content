@@ -14,13 +14,13 @@ These evals measure how well an agent that follows the `create-generated-content
 
 ## The fixture site
 
-`files/riverside` holds the exported configuration of a small site in `config/sync`. It covers each case the skill handles:
+`files/riverside` holds the exported configuration of a small site in `config/sync`, and a `composer.json` whose `acme/riverside` project name the skill turns into the module name `riverside_generated_content`. The configuration covers each case the skill handles:
 
 | Bundle | What it tests |
 |---|---|
 | `node.page` | A bundle with only a body |
 | `node.article` | Tags and topics, an image field, a self-reference in `field_related_articles`, a moderation workflow and a Pathauto pattern |
-| `node.event` | A required reference to venues, a list field, a date range with time, a link and a moderation workflow |
+| `node.event` | A required reference to venues, a list field, a date range with time, an external-only link and a moderation workflow |
 | `node.venue` | An integer with limits, and `field_events`, which references events and makes a cycle with `node.event` |
 | `node.landing_page` | A required paragraphs field with text, image and card group paragraphs, where a card group holds cards |
 | `media.image`, `media.document` | Media source fields of type `image` and `file` |

@@ -15,11 +15,11 @@ Prefer the `static*` methods. They return the same values on every run, so pages
 | `boolean` | `$i % 2 === 0` for an even split, or `randomBool()` |
 | `integer` | A number between the field's `min` and `max` settings, such as `random_int($min, $max)` |
 | `decimal`, `float` | `round($min + ($max - $min) * $i / $total, $scale)`, within the field's `min`, `max` and `scale` settings |
-| `list_string` | `staticFieldAllowedValue($entity_type, $bundle, $field_name)` |
+| `list_string` | `staticFieldAllowedValue($entity_type, $bundle, $field_name)`. Exported configuration stores `allowed_values` as a list of `value` and `label` pairs, and the method returns a `value` |
 | `list_integer`, `list_float` | The first item of `staticFieldAllowedValues($entity_type, $bundle, $field_name, 1)`. The singular method returns a string, so it fails on number keys |
 | `email` | `randomEmail()` |
 | `telephone` | A string built from the loop index, such as `sprintf('+61 2 9000 %04d', $i)` |
-| `link` | `['uri' => $this->helper::randomUrl(), 'title' => $this->helper::staticSentence(3)]`. For a link to generated content, use `'uri' => 'entity:node/' . $node->id()` |
+| `link` | `['uri' => $this->helper::randomUrl(), 'title' => $this->helper::staticSentence(3)]`. The field's `link_type` setting decides the URI: `16` takes external URLs only, `1` takes internal links only, such as `'entity:node/' . $node->id()`, and `17` takes both. Its `title` setting is `0` for no title, `1` for an optional one and `2` for a required one |
 | `datetime` with type `date` | `randomDate('-1 year', '+1 year')`, which returns `Y-m-d` |
 | `datetime` with type `datetime` | `randomDate('-1 year', '+1 year', TRUE)`, which returns `Y-m-d\TH:i:00` |
 | `daterange` | `randomDateRange('now', '+1 year')`, which returns `value` and `end_value`. Pass `'Y-m-d\TH:i:s'` as the 3rd argument on a range with time |

@@ -29,6 +29,7 @@
       "expectations": [
         "The agent asks the user no question during the run.",
         "A new module directory under web/modules/custom holds a .info.yml file that lists generated_content:generated_content as a dependency.",
+        "The new module is named riverside_generated_content, after the 'acme/riverside' project name in composer.json.",
         "Each of the node bundles page, article, event, venue and landing_page has exactly 1 plugin class with a #[GeneratedContent] attribute naming entity_type 'node' and that bundle.",
         "Each of the media bundles image and document, and each of the vocabularies tags and topics, has exactly 1 plugin class with a #[GeneratedContent] attribute.",
         "A plugin with entity_type 'user' creates accounts for the editor and content_author roles and skips the administrator role.",
@@ -41,6 +42,7 @@
         "The event plugin sets field_venue on every event from a pick of generated venue nodes, such as staticNode('venue') or randomNode('venue').",
         "The event plugin sets field_event_type with staticFieldAllowedValue or randomFieldAllowedValue, passing 'node', 'event' and 'field_event_type'.",
         "The event plugin sets field_event_dates to an array with value and end_value that include a time, because the field's datetime_type is datetime.",
+        "The event plugin sets field_link to an external URL, because the field's link_type is 16 (external only).",
         "The article plugin and the event plugin set moderation_state, because the editorial workflow covers both bundles.",
         "The article plugin leaves the path field unset, because a Pathauto pattern covers articles.",
         "The article plugin fills field_related_articles after its articles are saved, from the plugin's own articles, and never makes an article reference itself.",
@@ -68,6 +70,8 @@
       "expectations": [
         "The agent doesn't ask whether to run an autonomous or a manual build, because the prompt already selects the bundles and counts.",
         "The module holds a plugin for node event and a plugin for node venue, and no plugin for any other bundle.",
+        "The new module is named riverside_generated_content, after the 'acme/riverside' project name in composer.json.",
+        "Neither plugin attribute names a helper class unless the module defines one.",
         "The event plugin reads its count with $this->getTotal(5), and the venue plugin with $this->getTotal(3).",
         "Both plugins set configurable_total: TRUE.",
         "The venue plugin has a lower weight than the event plugin.",

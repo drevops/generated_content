@@ -37,7 +37,7 @@ How to ask depends on the agent:
 
 - An agent with a structured question tool (a multiple-choice prompt) uses it, with **Autonomous** as the first option.
 - Any other agent asks in plain text with the 2 numbered options, ends its turn and waits for the reply.
-- An agent running without a user (a headless or CI run, or a task that says not to ask) takes **Autonomous** and says so in its first output line.
+- An agent running without a user (a headless or CI run, or a task that says not to ask) takes **Autonomous** and says so in the first line of its output. When its only output is a final report, that line opens the report.
 
 Skip the question only when the request already answers it. "Generate 5 articles and 3 events" is a manual build with the selection made. "Cover every content type, don't ask" is an autonomous build.
 
@@ -78,11 +78,11 @@ When the site has no helper class and you need one, create it following `modules
 
 ## Step 6: Write the plugins
 
-Write into the module that already holds the site's generators. When there is none, create `<prefix>_generated_content` in the site's custom modules directory. `<prefix>` is the prefix the site's other custom modules share, or the project name when they share none. Its `.info.yml` depends on `generated_content:generated_content` and on every module that provides a bundle or field type the plugins use.
+Write into the module that already holds the site's generators. When there is none, create `<prefix>_generated_content` in the site's custom modules directory. `<prefix>` is the prefix the site's other custom modules share. When they share none, use the project name: the part after the `/` in the `name` of the project's `composer.json`, in lowercase with hyphens turned into underscores. Without a `composer.json`, use the project directory's name. The `mysite` names in this skill are placeholders, so never name a module after them. Its `.info.yml` depends on `generated_content:generated_content` and on every module that provides a bundle or field type the plugins use.
 
 Write 1 plugin per entity type and bundle, in `src/Plugin/GeneratedContent/`, named `<EntityType><Bundle>.php` in UpperCamelCase, such as `NodeArticle.php` or `TaxonomyTermTopics.php`. Each plugin:
 
-- has a `#[GeneratedContent]` attribute with a unique `id` (`<module>_<entity_type>_<bundle>`), the `entity_type`, the `bundle`, the `weight` from Step 4, `configurable_total: TRUE` and `helper:` naming the site's helper class when there is one
+- has a `#[GeneratedContent]` attribute with a unique `id` (`<module>_<entity_type>_<bundle>`), the `entity_type`, the `bundle`, the `weight` from Step 4, `configurable_total: TRUE` and `helper:` naming the site's helper class. Leave `helper:` out when the site has no helper class
 - extends `GeneratedContentPluginBase` and reads its count with `$this->getTotal(<count>)`, where `<count>` is 20 in an autonomous build and the user's number in a manual one
 - fills every field of the bundle that a site would show, and every required field, with the values [references/field-values.md](references/field-values.md) gives for its type
 - sets a title or name that says what the item is and where it came from, such as `Demo article 3`, so editors can tell generated content from real content
