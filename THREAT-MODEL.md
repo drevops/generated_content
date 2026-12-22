@@ -127,6 +127,15 @@ Sites enable it in development, staging and visual-regression environments, not 
   - I33 `scripts/eddy-tooling` stops before Composer runs when `composer.dev.json` declares a remote patch for `drevops/eddy-tooling` without a `sha256` key of 64 lowercase hexadecimal characters. A `file://` path counts as local. Enforced: `scripts/eddy-tooling` `manifest()`, `unpinned_patches()`, `is_remote()`.
 - sinks: `vendor/bin/eddy-deploy` pushing over SSH with `DEPLOY_SSH_KEY`; `./scripts/eddy-tooling` running `composer update` in jobs that hold `GITHUB_TOKEN` and, in the deploy job, the deploy secrets; `vendor/bin/eddy-lint-spell` installing CSpell from the tooling's npm lock file in the lint job, whose npm cache is restored and saved only on `push`; `release-drafter` with `contents: write`; the Codecov upload with `CODECOV_TOKEN`; the SARIF uploads to code scanning with `security-events: write`; the Scorecard publish with `id-token: write`
 
+### S8 Agent skills
+- paths: `skills/**`
+- reached by: P6, through the coding agent they run on a consumer site
+- input: the skill's instructions, references, eval prompts and fixtures; none of it is code that Drupal runs. `skills/**` is not export-ignored, so it ships in the distribution archive
+- invariants:
+  - I34 The eval fixture module under `skills/create-generated-content/evals/files/` is never discovered as a Drupal module, because extension discovery skips directories named `files`. Enforced: core `RecursiveExtensionFilterCallback::$skippedFolders`.
+  - I35 The skill's guidance keeps W2 and W4: plugins log entity links through `toLink()->toString()`, references to bundles outside the selection read existing entities with `randomReal*()` and never track or delete them, and menu links use `/node/<id>` paths of generated entities. Enforced: `skills/create-generated-content/SKILL.md` Step 6, `skills/create-generated-content/references/references-and-weights.md`; module paths and helper methods the skill names are checked by `tests/src/Unit/GeneratedContentSkillsTest.php`.
+- sinks: the generator plugins an agent writes, which are P6 code
+
 ## Global invariants
 - G1 Delete, Regenerate and uninstall delete only entities whose `entity_type`, `bundle` and `entity_id` are rows in the `generated_content` table. Enforced: `src/GeneratedContentRepository.php` `removeTrackedEntities()`, `removeSingle()`, `removeAll()`; `generated_content.install` `generated_content_uninstall()`.
 - G2 Every generation path resolves generators from plugin definitions through `getInfo()` or `findInfo()`; no form, Drush or environment input names a class, callable or file. Enforced: `src/Form/GeneratedContentForm.php` `collectSelectedInfo()`, `src/Commands/GeneratedContentCommands.php` `createContent()`, `src/GeneratedContentBatchService.php` `processItem()`, `src/GeneratedContentRepository.php` `createEntities()`.
