@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Generated Content logo">
+  <defs>
+    <clipPath id="page-clip">
+      <path d="M146,128 Q146,116 158,116 L326,116 L366,156 L366,384 Q366,396 354,396 L158,396 Q146,396 146,384 Z"/>
+    </clipPath>
+  </defs>
+  <circle cx="256" cy="256" r="236" fill="#e9e2f5"/>
+  <path d="M146,128 Q146,116 158,116 L326,116 L366,156 L366,384 Q366,396 354,396 L158,396 Q146,396 146,384 Z" fill="#fff"/>
+  <rect x="146" y="116" width="110" height="280" fill="#46336e" clip-path="url(#page-clip)"/>
+  <g fill="#fff">
+    <rect x="166" y="150" width="22" height="8" rx="4"/>
+    <rect x="204" y="172" width="30" height="8" rx="4"/>
+    <rect x="218" y="194" width="22" height="8" rx="4"/>
+    <rect x="180" y="216" width="40" height="8" rx="4"/>
+    <rect x="180" y="260" width="22" height="8" rx="4"/>
+    <rect x="200" y="282" width="40" height="8" rx="4"/>
+    <rect x="180" y="304" width="34" height="8" rx="4"/>
+    <rect x="194" y="326" width="30" height="8" rx="4"/>
+    <rect x="180" y="348" width="18" height="8" rx="4"/>
+    <rect x="202" y="370" width="22" height="8" rx="4"/>
+  </g>
+  <g fill="#f47361">
+    <rect x="194" y="150" width="36" height="8" rx="4"/>
+    <rect x="180" y="172" width="18" height="8" rx="4"/>
+    <rect x="166" y="194" width="26" height="8" rx="4"/>
+    <rect x="198" y="194" width="14" height="8" rx="4"/>
+    <rect x="166" y="238" width="36" height="8" rx="4"/>
+    <rect x="208" y="238" width="30" height="8" rx="4"/>
+    <rect x="208" y="260" width="26" height="8" rx="4"/>
+    <rect x="166" y="282" width="28" height="8" rx="4"/>
+    <rect x="166" y="326" width="22" height="8" rx="4"/>
+    <rect x="204" y="348" width="32" height="8" rx="4"/>
+    <rect x="166" y="370" width="30" height="8" rx="4"/>
+    <rect x="276" y="176" width="70" height="60" rx="3"/>
+  </g>
+  <g fill="#46336e">
+    <rect x="276" y="262" width="70" height="8" rx="4"/>
+    <rect x="276" y="286" width="70" height="8" rx="4"/>
+    <rect x="276" y="310" width="70" height="8" rx="4"/>
+    <rect x="276" y="334" width="42" height="8" rx="4"/>
+  </g>
+  <path d="M146,128 Q146,116 158,116 L326,116 L366,156 L366,384 Q366,396 354,396 L158,396 Q146,396 146,384 Z" fill="none" stroke="#46336e" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M326,116 L326,146 Q326,156 336,156 L366,156" fill="#fff" stroke="#46336e" stroke-width="10" stroke-linejoin="round"/>
+</svg>
