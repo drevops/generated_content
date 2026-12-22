@@ -111,6 +111,16 @@ class GeneratedContentSkillsTest extends GeneratedContentUnitTestBase {
     foreach (array_unique($methods) as $method) {
       $this->assertTrue(method_exists(GeneratedContentHelper::class, $method), sprintf('%s calls %s(), which GeneratedContentHelper defines.', basename($file), $method));
     }
+
+    // Site helper classes in examples are not shipped, so only calls on a
+    // shipped helper class are checked.
+    $shipped_helpers = static::shippedHelperSources();
+    preg_match_all('/\b(\w+Helper)::(\w+)\(/', $content, $matches, PREG_SET_ORDER);
+    foreach ($matches as [, $class, $method]) {
+      if (isset($shipped_helpers[$class])) {
+        $this->assertMatchesRegularExpression('/\bfunction ' . $method . '\(/', $shipped_helpers[$class], sprintf('%s calls %s::%s(), which the class defines.', basename($file), $class, $method));
+      }
+    }
   }
 
   /**
@@ -166,6 +176,17 @@ class GeneratedContentSkillsTest extends GeneratedContentUnitTestBase {
     }
 
     $this->assertSame(array_unique($ids), $ids, 'Eval IDs are unique.');
+  }
+
+  /**
+   * Test that the shipped helper classes are found for the method check.
+   */
+  public function testShippedHelperSources(): void {
+    $sources = static::shippedHelperSources();
+
+    $this->assertArrayHasKey('GeneratedContentHelper', $sources);
+    $this->assertArrayHasKey('GeneratedContentExample2Helper', $sources);
+    $this->assertStringContainsString('function randomTags(', $sources['GeneratedContentExample2Helper']);
   }
 
   /**
@@ -230,6 +251,24 @@ class GeneratedContentSkillsTest extends GeneratedContentUnitTestBase {
     sort($methods);
 
     return $methods;
+  }
+
+  /**
+   * Returns the source of every helper class the module ships.
+   *
+   * @return array<string, string>
+   *   Source code, keyed by class short name.
+   */
+  protected static function shippedHelperSources(): array {
+    $root = static::moduleRoot();
+    $files = array_merge(glob($root . '/src/Helpers/*Helper.php') ?: [], glob($root . '/modules/*/src/*Helper.php') ?: []);
+
+    $sources = [];
+    foreach ($files as $file) {
+      $sources[basename($file, '.php')] = (string) file_get_contents($file);
+    }
+
+    return $sources;
   }
 
   /**
