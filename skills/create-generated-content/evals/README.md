@@ -52,7 +52,9 @@ These evals measure how well an agent that follows the `create-generated-content
     When asked to generate content for the site, follow web/modules/contrib/generated_content/skills/create-generated-content/SKILL.md.
     ```
 
-5. Start the agent in the workspace and give it the eval's `prompt` as its first message. A one-shot run, such as `claude -p "<prompt>"` or `codex exec "<prompt>"`, ends after the first reply, which is what evals 1 and 4 grade. For the other evals, answer any question with the option the agent recommends.
+5. Start the agent in the workspace and give it the eval's `prompt` as its first message:
+    - For evals 1 and 4, start an interactive session and stop after the agent's first reply. A one-shot run, such as `claude -p "<prompt>"`, has no user to answer, so the skill tells the agent to skip the build question.
+    - For evals 2, 3, 5 and 6, a one-shot run works. Answer any question with the option the agent recommends.
 6. Save the transcript as `transcript.md` in the workspace.
 
 To check that an expectation tells a good run from a bad one, run the same eval once more without the skill. An expectation that passes both runs doesn't measure the skill, so rewrite or remove it.
