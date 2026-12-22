@@ -27,7 +27,7 @@ These evals measure how well an agent that follows the `create-generated-content
 | `taxonomy_term.tags`, `taxonomy_term.topics` | 2 vocabularies |
 | `user.role.*` | Accounts for the `editor` and `content_author` roles |
 
-`files/riverside-existing` adds a `riverside_generated_content` module with a site helper class and a topics plugin, for the eval that checks the agent reuses them. Drupal's extension discovery skips directories named `files`, so this fixture module never shows up on a site that has Generated Content installed.
+`files/riverside-existing` adds a `riverside_generated_content` module with a site helper class and a topics plugin, for the eval that checks the agent reuses them. The `evals` directory is export-ignored, so it stays out of the distribution archive. In a development build, Drupal's extension discovery skips directories named `files`, so this fixture module never shows up as a module.
 
 ## Run an eval
 

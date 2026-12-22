@@ -130,9 +130,9 @@ Sites enable it in development, staging and visual-regression environments, not 
 ### S8 Agent skills
 - paths: `skills/**`
 - reached by: P6, through the coding agent they run on a consumer site
-- input: the skill's instructions, references, eval prompts and fixtures; none of it is code that Drupal runs. `skills/**` is not export-ignored, so it ships in the distribution archive
+- input: the skill's instructions, references, eval prompts and fixtures; none of it is code that Drupal runs. `SKILL.md` and the references ship in the distribution archive; `skills/*/evals` is export-ignored and does not
 - invariants:
-  - I34 The eval fixture module under `skills/create-generated-content/evals/files/` is never discovered as a Drupal module, because extension discovery skips directories named `files`. Enforced: core `RecursiveExtensionFilterCallback::$skippedFolders`.
+  - I34 The eval fixture module under `skills/create-generated-content/evals/files/` never reaches a consumer site, and in a development build it is never discovered as a Drupal module, because extension discovery skips directories named `files`. Enforced: `.gitattributes` `skills/*/evals export-ignore`, core `RecursiveExtensionFilterCallback::$skippedFolders`.
   - I35 The skill's guidance keeps W2 and W4: plugins log entity links through `toLink()->toString()`, references to bundles outside the selection read existing entities with `randomReal*()` and never track or delete them, and menu links use `/node/<id>` paths of generated entities. Enforced: `skills/create-generated-content/SKILL.md` Step 6, `skills/create-generated-content/references/references-and-weights.md`; module paths and helper methods the skill names are checked by `tests/src/Unit/GeneratedContentSkillsTest.php`.
 - sinks: the generator plugins an agent writes, which are P6 code
 
