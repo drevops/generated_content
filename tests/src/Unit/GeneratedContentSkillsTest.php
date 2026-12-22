@@ -36,9 +36,9 @@ class GeneratedContentSkillsTest extends GeneratedContentUnitTestBase {
   /**
    * Test that the skill frontmatter follows the Agent Skills format.
    *
-   * @dataProvider dataProviderSkillDirectories
+   * @dataProvider dataProviderFrontmatter
    */
-  #[DataProvider('dataProviderSkillDirectories')]
+  #[DataProvider('dataProviderFrontmatter')]
   public function testFrontmatter(string $skill_dir): void {
     $frontmatter = static::parseFrontmatter($skill_dir . '/SKILL.md');
 
@@ -52,27 +52,21 @@ class GeneratedContentSkillsTest extends GeneratedContentUnitTestBase {
   }
 
   /**
-   * Data provider for testFrontmatter() and testEvals().
+   * Data provider for testFrontmatter().
    *
    * @return array<string, array{string}>
    *   Skill directories, keyed by skill name.
    */
-  public static function dataProviderSkillDirectories(): array {
-    $data = [];
-
-    foreach (glob(static::moduleRoot() . '/skills/*', GLOB_ONLYDIR) ?: [] as $skill_dir) {
-      $data[basename($skill_dir)] = [$skill_dir];
-    }
-
-    return $data;
+  public static function dataProviderFrontmatter(): array {
+    return static::skillDirectories();
   }
 
   /**
    * Test that the module files and documents a skill names exist.
    *
-   * @dataProvider dataProviderSkillDocuments
+   * @dataProvider dataProviderPathsExist
    */
-  #[DataProvider('dataProviderSkillDocuments')]
+  #[DataProvider('dataProviderPathsExist')]
   public function testPathsExist(string $file): void {
     $this->assertFileIsReadable($file);
     $content = (string) file_get_contents($file);
@@ -89,11 +83,21 @@ class GeneratedContentSkillsTest extends GeneratedContentUnitTestBase {
   }
 
   /**
+   * Data provider for testPathsExist().
+   *
+   * @return array<string, array{string}>
+   *   Markdown files of every skill, keyed by their path in the skill.
+   */
+  public static function dataProviderPathsExist(): array {
+    return static::skillDocuments();
+  }
+
+  /**
    * Test that the helper methods a skill calls exist on the base helper.
    *
-   * @dataProvider dataProviderSkillDocuments
+   * @dataProvider dataProviderHelperMethodsExist
    */
-  #[DataProvider('dataProviderSkillDocuments')]
+  #[DataProvider('dataProviderHelperMethodsExist')]
   public function testHelperMethodsExist(string $file): void {
     $this->assertFileIsReadable($file);
     $content = (string) file_get_contents($file);
@@ -124,30 +128,21 @@ class GeneratedContentSkillsTest extends GeneratedContentUnitTestBase {
   }
 
   /**
-   * Data provider for testPathsExist() and testHelperMethodsExist().
+   * Data provider for testHelperMethodsExist().
    *
    * @return array<string, array{string}>
    *   Markdown files of every skill, keyed by their path in the skill.
    */
-  public static function dataProviderSkillDocuments(): array {
-    $data = [];
-
-    foreach (static::dataProviderSkillDirectories() as [$skill_dir]) {
-      $files = array_merge(glob($skill_dir . '/*.md') ?: [], glob($skill_dir . '/references/*.md') ?: [], glob($skill_dir . '/evals/*.md') ?: []);
-      foreach ($files as $file) {
-        $data[basename($skill_dir) . '/' . substr($file, strlen($skill_dir) + 1)] = [$file];
-      }
-    }
-
-    return $data;
+  public static function dataProviderHelperMethodsExist(): array {
+    return static::skillDocuments();
   }
 
   /**
    * Test that the skill evals are complete and their fixtures exist.
    *
-   * @dataProvider dataProviderSkillDirectories
+   * @dataProvider dataProviderEvals
    */
-  #[DataProvider('dataProviderSkillDirectories')]
+  #[DataProvider('dataProviderEvals')]
   public function testEvals(string $skill_dir): void {
     $evals_file = $skill_dir . '/evals/evals.json';
     $this->assertFileExists($evals_file);
@@ -176,6 +171,16 @@ class GeneratedContentSkillsTest extends GeneratedContentUnitTestBase {
     }
 
     $this->assertSame(array_unique($ids), $ids, 'Eval IDs are unique.');
+  }
+
+  /**
+   * Data provider for testEvals().
+   *
+   * @return array<string, array{string}>
+   *   Skill directories, keyed by skill name.
+   */
+  public static function dataProviderEvals(): array {
+    return static::skillDirectories();
   }
 
   /**
@@ -251,6 +256,41 @@ class GeneratedContentSkillsTest extends GeneratedContentUnitTestBase {
     sort($methods);
 
     return $methods;
+  }
+
+  /**
+   * Returns the directory of every skill.
+   *
+   * @return array<string, array{string}>
+   *   Skill directories, keyed by skill name.
+   */
+  protected static function skillDirectories(): array {
+    $data = [];
+
+    foreach (glob(static::moduleRoot() . '/skills/*', GLOB_ONLYDIR) ?: [] as $skill_dir) {
+      $data[basename($skill_dir)] = [$skill_dir];
+    }
+
+    return $data;
+  }
+
+  /**
+   * Returns the Markdown files of every skill.
+   *
+   * @return array<string, array{string}>
+   *   Markdown files, keyed by skill name and their path in the skill.
+   */
+  protected static function skillDocuments(): array {
+    $data = [];
+
+    foreach (static::skillDirectories() as [$skill_dir]) {
+      $files = array_merge(glob($skill_dir . '/*.md') ?: [], glob($skill_dir . '/references/*.md') ?: [], glob($skill_dir . '/evals/*.md') ?: []);
+      foreach ($files as $file) {
+        $data[basename($skill_dir) . '/' . substr($file, strlen($skill_dir) + 1)] = [$file];
+      }
+    }
+
+    return $data;
   }
 
   /**
