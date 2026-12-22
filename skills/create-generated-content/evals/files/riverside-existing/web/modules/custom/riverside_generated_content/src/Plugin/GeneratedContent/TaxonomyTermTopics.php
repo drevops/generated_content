@@ -21,7 +21,7 @@ class TaxonomyTermTopics extends GeneratedContentPluginBase {
     $terms = $this->helper::saveTermTree('topics', [
       'Arts' => ['Music', 'Theatre'],
       'Community' => ['Volunteering', 'Sport'],
-      'Environment',
+      'Environment' => [],
     ]);
 
     foreach ($terms as $term) {
