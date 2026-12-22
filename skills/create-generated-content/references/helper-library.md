@@ -15,6 +15,8 @@ Keep the code in the plugin when it's 1 call to a base helper method that 1 plug
 
 Before you add a method, search the site helper and [helper-api.md](helper-api.md) for one that already builds the value. Extend an existing method with an argument before you add a 2nd method that does nearly the same thing.
 
+When the site helper wraps a base method for a value, call the wrapper in every plugin that needs that value. For example, when the site helper has `MysiteGeneratedContentHelper::staticTopics()`, every topics field calls that method, never `staticTerms('topics', 2)` directly.
+
 ## Create the class
 
 Create the class once per site, in the module that holds the plugins, following `modules/generated_content_example2/src/GeneratedContentExample2Helper.php`:

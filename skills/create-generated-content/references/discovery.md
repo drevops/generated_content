@@ -40,7 +40,7 @@ Base fields such as `title`, `status`, `uid`, `created` and `path` have no field
 
 These files change what a plugin writes:
 
-- `workflows.workflow.<id>.yml` defines a content moderation workflow. Each bundle under its `type_settings.entity_types` needs a `moderation_state` value, such as `published` or `draft`, on top of `status`.
+- `workflows.workflow.<id>.yml` defines a content moderation workflow. Each bundle under its `type_settings.entity_types` needs a `moderation_state` value, such as `published` or `draft`, on top of `status`. The file exists only when its module is enabled, because configuration of a disabled module can't be exported, so it alone proves the bundle is moderated.
 - `filter.format.<format>.yml` defines a text format. Use a format the site has, usually `basic_html` or `full_html`. Check that the field's `settings.allowed_formats` permits it.
 - `core.entity_form_display.<entity_type>.<bundle>.default.yml` lists the fields an editor sees, in order. A field with no widget is usually filled by its `default_value` or by a module on save. Check both before you skip the field, and fill a required field that neither sets.
 

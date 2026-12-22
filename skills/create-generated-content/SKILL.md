@@ -74,18 +74,19 @@ Read [references/helper-library.md](references/helper-library.md) and [reference
 
 The module's `GeneratedContentHelper` already builds values, files, term trees, menu trees and picks of generated entities. Call it first. Add a method to the site's helper class only when `helper-library.md` says to. In short, add one when 2 or more plugins need the same code, or when a value takes more than 1 helper call, such as a paragraph or an address.
 
-When the site has no helper class and you need one, create it following `modules/generated_content_example2/src/GeneratedContentExample2Helper.php`. When it has one, add to it. Never create a 2nd helper class.
+When the site has no helper class and you need one, create it following `modules/generated_content_example2/src/GeneratedContentExample2Helper.php`. When it has one, read its methods first and call them wherever they build a value a field needs, then add new methods to it. Never create a 2nd helper class.
 
 ## Step 6: Write the plugins
 
 Write into the module that already holds the site's generators. When there is none, create `<prefix>_generated_content` in the site's custom modules directory. `<prefix>` is the prefix the site's other custom modules share. When they share none, use the project name: the part after the `/` in the `name` of the project's `composer.json`, in lowercase with hyphens turned into underscores. Without a `composer.json`, use the project directory's name. The `mysite` names in this skill are placeholders, so never name a module after them. Its `.info.yml` depends on `generated_content:generated_content` and on every module that provides a bundle or field type the plugins use.
 
-Write 1 plugin per entity type and bundle, in `src/Plugin/GeneratedContent/`, named `<EntityType><Bundle>.php` in UpperCamelCase, such as `NodeArticle.php` or `TaxonomyTermTopics.php`. Each plugin:
+Write 1 plugin per entity type and bundle, in `src/Plugin/GeneratedContent/`, named `<EntityType><Bundle>.php` in UpperCamelCase, such as `NodeArticle.php` or `TaxonomyTermTopics.php`. When the bundle has the entity type's name, as `user` and `file` do, use the entity type alone: `User.php` and `File.php`. Each plugin:
 
 - has a `#[GeneratedContent]` attribute with a unique `id` (`<module>_<entity_type>_<bundle>`), the `entity_type`, the `bundle`, the `weight` from Step 4, `configurable_total: TRUE` and `helper:` naming the site's helper class. Leave `helper:` out when the site has no helper class
 - extends `GeneratedContentPluginBase` and reads its count with `$this->getTotal(<count>)`, where `<count>` is 20 in an autonomous build and the user's number in a manual one
 - fills every field of the bundle that a site would show, and every required field, with the values [references/field-values.md](references/field-values.md) gives for its type
 - sets a title or name that says what the item is and where it came from, such as `Demo article 3`, so editors can tell generated content from real content
+- sets `moderation_state` to a state of the workflow, such as `published`, when a workflow moderates the bundle. The skeleton below assumes that no workflow moderates its `event` bundle, so it leaves `moderation_state` out
 - calls `$this->helper::log()` once per entity with a link to it, as the example plugins do, using `$entity->toLink()->toString()` so the label is escaped. A file entity has no page and `toLink()` throws on it, so a `file` plugin links to the file URL as `modules/generated_content_example1/src/Plugin/GeneratedContent/File.php` does
 - returns every entity it created and saved, and only those
 

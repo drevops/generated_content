@@ -16,7 +16,21 @@ type_settings:
       weight: 0
       published: true
       default_revision: true
-  transitions: {}
+  transitions:
+    create_new_draft:
+      label: 'Create New Draft'
+      from:
+        - draft
+        - published
+      to: draft
+      weight: 0
+    publish:
+      label: Publish
+      from:
+        - draft
+        - published
+      to: published
+      weight: 1
   entity_types:
     node:
       - article
