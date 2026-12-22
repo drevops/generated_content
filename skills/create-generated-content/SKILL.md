@@ -150,7 +150,7 @@ Follow the site's coding standards for everything else, and run its linter on th
 On a running site:
 
 1. Enable the module and rebuild caches so the plugins are discovered: `drush pm:install <module>`, then `drush cache:rebuild`.
-2. Run each plugin in weight order: `drush generated-content:create-content <entity_type> <bundle> <count>`. A plugin that throws points to a field value of the wrong shape; fix it and run that plugin again.
+2. Run each plugin in weight order: `drush generated-content:create-content <entity_type> <bundle> <count>`. A plugin that throws usually sets a field value of the wrong shape. The module tracks a plugin's entities only after `generate()` returns, so the entities saved before the error stay on the site untracked, and **Delete** can't find them. Fix the value, then delete those entities before you run the plugin again. Find them by the title pattern the plugin uses, such as `Demo event`. When you can't tell them apart from real content, list them in the report for manual cleanup.
 3. Count the created entities per bundle with `drush sql:query "SELECT entity_type, bundle, COUNT(*) FROM generated_content GROUP BY entity_type, bundle"` and compare the counts with the plan. `user` plugins with `tracking: FALSE` don't appear in that table.
 4. Load 1 entity per referencing bundle with `drush php:eval` and check that each reference field holds entities of the target bundle.
 5. Open or fetch 1 generated page per node bundle and check that it renders without errors.
