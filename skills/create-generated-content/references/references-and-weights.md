@@ -57,11 +57,20 @@ When the field is required and the site has no entities of the target bundle, th
 A field that references its own bundle, such as related articles on an article, can't pick from the generated entities while its plugin runs. The module adds a plugin's entities to the pool after `generate()` returns. Fill the field in a 2nd pass inside the same plugin:
 
 ```php
+$count = count($nodes);
+
 foreach ($nodes as $i => $node) {
-  $node->set('field_related', [$nodes[($i + 1) % count($nodes)], $nodes[($i + 2) % count($nodes)]]);
+  $related = [];
+  for ($offset = 1; $offset <= min(2, $count - 1); $offset++) {
+    $related[] = $nodes[($i + $offset) % $count];
+  }
+
+  $node->set('field_related', $related);
   $node->save();
 }
 ```
+
+`$nodes` is a list keyed from 0. Each node gets up to 2 other nodes and never itself, and a single node gets none.
 
 When a helper method has to pick from these entities before `generate()` returns, call `$this->helper::addToRepository($nodes)` first.
 

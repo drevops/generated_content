@@ -86,7 +86,7 @@ Write 1 plugin per entity type and bundle, in `src/Plugin/GeneratedContent/`, na
 - extends `GeneratedContentPluginBase` and reads its count with `$this->getTotal(<count>)`, where `<count>` is 20 in an autonomous build and the user's number in a manual one
 - fills every field of the bundle that a site would show, and every required field, with the values [references/field-values.md](references/field-values.md) gives for its type
 - sets a title or name that says what the item is and where it came from, such as `Demo article 3`, so editors can tell generated content from real content
-- calls `$this->helper::log()` once per entity with a link to it, as the example plugins do, using `$entity->toLink()->toString()` so the label is escaped
+- calls `$this->helper::log()` once per entity with a link to it, as the example plugins do, using `$entity->toLink()->toString()` so the label is escaped. A file entity has no page and `toLink()` throws on it, so a `file` plugin links to the file URL as `modules/generated_content_example1/src/Plugin/GeneratedContent/File.php` does
 - returns every entity it created and saved, and only those
 
 The plugin skeleton:
@@ -152,7 +152,7 @@ On a running site:
 1. Enable the module and rebuild caches so the plugins are discovered: `drush pm:install <module>`, then `drush cache:rebuild`.
 2. Run each plugin in weight order: `drush generated-content:create-content <entity_type> <bundle> <count>`. A plugin that throws usually sets a field value of the wrong shape. The module tracks a plugin's entities only after `generate()` returns, so the entities saved before the error stay on the site untracked, and **Delete** can't find them. Fix the value, then delete those entities before you run the plugin again. Find them by the title pattern the plugin uses, such as `Demo event`. When you can't tell them apart from real content, list them in the report for manual cleanup.
 3. Count the created entities per bundle with `drush sql:query "SELECT entity_type, bundle, COUNT(*) FROM generated_content GROUP BY entity_type, bundle"` and compare the counts with the plan. `user` plugins with `tracking: FALSE` don't appear in that table.
-4. Load 1 entity per referencing bundle with `drush php:eval` and check that each reference field holds entities of the target bundle.
+4. Load 1 entity per bundle with `drush php:eval`. Check that each reference field holds entities of the target bundle, and call `$entity->validate()`. Saving runs no field validation, so an empty required field shows up only here. Report each violation's property path and message, and treat any violation as a failed check.
 5. Open or fetch 1 generated page per node bundle and check that it renders without errors.
 
 When there is no running site, or Drush can't reach it, skip these checks, run `php -l` on every file you wrote, and say which checks were skipped.

@@ -15,7 +15,7 @@ Look in these places, in order:
 
 A site with configuration splits keeps more files in other directories, such as `config/<split>`. Read those directories too, and note each bundle that exists only in a split.
 
-`core.extension.yml` lists the enabled modules. A bundle whose module is missing from that list doesn't exist on the site.
+`core.extension.yml` lists the enabled modules. A bundle whose module is missing from that list exists only when a split enables the module. Record that bundle as split-only.
 
 ## Files that describe the model
 

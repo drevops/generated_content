@@ -210,7 +210,13 @@ None.
 
 The module ships an agent skill, [`create-generated-content`](skills/create-generated-content/SKILL.md), that writes generator plugins for your site. An agent that follows it reads your site's bundles and fields, writes 1 plugin per bundle, and orders the plugins so referenced entities exist first. It keeps value builders that several plugins share in 1 helper class. Before it writes anything, it asks whether to generate every bundle with 20 items each, or only the bundles and counts you pick.
 
-The skill uses the `SKILL.md` format that Claude Code, Codex and other coding agents read. Make it available to your agent in 1 of these ways:
+The skill uses the `SKILL.md` format that Claude Code, Codex and other coding agents read. The commands in this section use `web/modules/contrib/generated_content`, the module's path on a site with a `web` document root. When your site's path differs, find it from your project root and use it in place of that path:
+
+```bash
+find . -name generated_content.info.yml -not -path '*/node_modules/*'
+```
+
+Make the skill available to your agent in 1 of these ways:
 
 - For Claude Code, link the skill into `.claude/skills/` from your project root:
 
