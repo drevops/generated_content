@@ -14,6 +14,7 @@ on:
     branches:
       - '[0-9]+.x'
   branch_protection_rule:
+  workflow_dispatch:
 
 permissions: {}
 
@@ -22,9 +23,9 @@ jobs:
     name: Audit repository with OpenSSF Scorecard
 
     # Most Scorecard checks rate repository settings and history, which a pull
-    # request does not change. A fork can't publish the results, and Scorecard
-    # publishes results only for the default branch.
-    if: github.event_name != 'pull_request' && github.event.repository.fork != true && github.ref_name == github.event.repository.default_branch
+    # request does not change. A fork can't publish the results. Scorecard fails
+    # outside the default branch, which the 'schedule' event does not name.
+    if: github.event_name != 'pull_request' && github.event.repository.fork != true && (github.event_name == 'schedule' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
 
     runs-on: ubuntu-26.04
 
@@ -97,14 +98,14 @@ jobs:
       # CodeQL has no PHP analyzer. Semgrep detects PHP by the '.php' extension,
       # so Drupal's PHP files are passed as explicit targets.
       - name: Scan code for vulnerabilities with Semgrep
-        env:
-          # renovate: datasource=docker depName=semgrep/semgrep
-          SEMGREP_IMAGE: semgrep/semgrep:1.190.0@sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402
         run: |
           mapfile -t drupal_php < <(git ls-files -- '*.module' '*.install' '*.inc' '*.theme' '*.profile' '*.engine')
           docker run --rm -v "${GITHUB_WORKSPACE}:/src" --workdir /src "${SEMGREP_IMAGE}" \
             semgrep scan --config p/php --metrics=off --sarif --output semgrep.sarif \
             --scan-unknown-extensions . "${drupal_php[@]}"
+        env:
+          # renovate: datasource=docker depName=semgrep/semgrep
+          SEMGREP_IMAGE: semgrep/semgrep:1.190.0@sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402
 
       - name: Upload the Semgrep results to code scanning
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
