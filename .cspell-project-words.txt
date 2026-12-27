@@ -91,6 +91,7 @@ randomised
 randomiser
 rector
 renovatebot
+revisionable
 ruleset
 sarif
 semgrep

@@ -65,7 +65,10 @@ Write 1 generator per entity type and bundle. When 2 generators share both, only
 
 ### Generate from the administration page
 
-The page at `/admin/config/development/generated-content` needs the `generate content` permission. Select the generators to run, or select none to run all of them, then click **Generate**, **Delete** or **Regenerate**. **Delete** and **Regenerate** remove only tracked entities.
+The page at `/admin/config/development/generated-content` needs the `generate content` permission. Select the generators to run, or select none to run all of them, then click **Generate**, **Delete** or **Regenerate**. **Delete** and **Regenerate** remove only tracked entities, and they keep the untracked content that depends on a removed term or user:
+
+- Child terms of a removed term move to the root of the vocabulary, unless they have another parent.
+- Nodes and comments of a removed user move to the anonymous user.
 
 A generator with `configurable_total: TRUE` in its attribute gets a **Total** field. **Generate** and **Regenerate** pass the value to the generator, which reads it with `$this->getTotal($default)`.
 
@@ -162,7 +165,7 @@ To alter plugin definitions at runtime, implement `hook_generated_content_plugin
 `GeneratedContentHelper` is a singleton class. It provides:
 
 1. Random and static scalar values, such as sentences, names, paragraphs, rich text, dates, email addresses and URLs.
-2. Random and static files of different types, generated on the fly or copied from bundled assets.
+2. Random and static files of different types, generated on the fly or copied from bundled assets. When a managed file already exists at the destination, the helper returns that file. **Delete** and **Regenerate** keep it unless it's already tracked.
 3. Random and static picks from the generated users, nodes, terms, media items and files.
 4. Random picks from existing entities that the module didn't generate.
 5. Random and static picks from the allowed values of a list field.
