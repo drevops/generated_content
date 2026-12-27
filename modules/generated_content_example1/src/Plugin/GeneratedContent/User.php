@@ -39,7 +39,14 @@ class User extends GeneratedContentPluginBase {
 
         $existing_user = array_values($this->entityTypeManager->getStorage('user')->loadByProperties(['name' => $name]))[0] ?? FALSE;
         if ($existing_user) {
-          $this->entityTypeManager->getStorage('user')->load($existing_user->id())->delete();
+          // A matching name does not prove that this generator created the
+          // account, so the account is never changed. Without the role, it is
+          // not used for generated content either.
+          if ($existing_user->hasRole((string) $role->id())) {
+            $users[] = $existing_user;
+          }
+
+          continue;
         }
 
         if ($role->id() && Role::load($role->id())) {

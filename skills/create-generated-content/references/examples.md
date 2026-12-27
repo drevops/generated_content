@@ -6,7 +6,7 @@ Generated Content ships 2 example modules whose plugins show each pattern this s
 
 | File | Shows |
 |---|---|
-| `modules/generated_content_example1/src/Plugin/GeneratedContent/User.php` | Users per role, skipping `anonymous`, `authenticated` and `administrator`. It deletes an earlier user with the same name before creating it. `tracking: FALSE` keeps accounts in place when **Delete** runs, and `weight: -100` runs it first. |
+| `modules/generated_content_example1/src/Plugin/GeneratedContent/User.php` | Users per role, skipping `anonymous`, `authenticated` and `administrator`. It keeps an existing account with the same name as it is, and returns it only when the account has the role. `tracking: FALSE` keeps accounts in place when **Delete** runs, and `weight: -100` runs it first. |
 | `modules/generated_content_example1/src/Plugin/GeneratedContent/File.php` | Managed files of several types through `createFile()`, both random and static. `weight: -10` creates the files before any media. |
 | `modules/generated_content_example1/src/Plugin/GeneratedContent/MediaImage.php` | Image media. It picks a file with `randomFile()` or `staticFile()`, skips the item when no file comes back and fills the source field with `target_id` and `alt`. |
 | `modules/generated_content_example1/src/Plugin/GeneratedContent/TaxonomyTermTags.php` | A plugin that returns no entities, because the example 2 plugin for the same entity type and bundle replaces it. Write 1 plugin per entity type and bundle. |

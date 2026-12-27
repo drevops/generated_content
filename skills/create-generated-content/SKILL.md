@@ -88,7 +88,8 @@ Write 1 plugin per entity type and bundle, in `src/Plugin/GeneratedContent/`, na
 - sets a title or name that says what the item is and where it came from, such as `Demo article 3`, so editors can tell generated content from real content
 - sets `moderation_state` to a state of the workflow, such as `published`, when a workflow moderates the bundle. The skeleton below assumes that no workflow moderates its `event` bundle, so it leaves `moderation_state` out
 - calls `$this->helper::log()` once per entity with a link to it, as the example plugins do, using `$entity->toLink()->toString()` so the label is escaped. A file entity has no page and `toLink()` throws on it, so a `file` plugin links to the file URL as `modules/generated_content_example1/src/Plugin/GeneratedContent/File.php` does
-- returns every entity it created and saved, and only those
+- returns every entity it created and saved, and only those. An existing account that a `user` plugin with `tracking: FALSE` returns for reuse is the 1 exception
+- never deletes or changes an entity it finds by name, title or path. A match doesn't prove that the plugin created the entity, so keep it and skip the item
 
 The plugin skeleton:
 
