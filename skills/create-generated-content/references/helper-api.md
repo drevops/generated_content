@@ -46,7 +46,7 @@ A singular pick returns `NULL` when it finds nothing, and a plural pick returns 
 | `randomDateRange(string $start, string $finish, string $format)` | An array with `value` and `end_value` |
 | `randomArrayItem(array $haystack)` | 1 random item, or `FALSE` when the array is empty |
 | `randomArrayItems(array $haystack, int $count)` | Random items |
-| `randomDisperse(array $scope, array $fillers)` | `$scope` with each filler replacing the item at a random position, or added at the end |
+| `randomDisperse(array $scope, array $fillers)` | `$scope` with each filler replacing the item at a random position, or added at the end. The items of an array filler are added 1 by 1, so wrap an array in another array to keep it whole |
 
 ## Static values
 
@@ -65,7 +65,7 @@ A singular pick returns `NULL` when it finds nothing, and a plural pick returns 
 
 | Method | Returns |
 |---|---|
-| `createFile(string $type, array $options, string $generation_type)` | A managed file. When one already exists at the destination, the method returns that file. `$type` is an `ASSET_TYPE_*` constant of `GeneratedContentAssetGenerator`, and `$generation_type` is `random` or `static`. Random files support `png`, `jpg`, `jpeg` and `txt`. Static files support `doc`, `docx`, `gif`, `jpeg`, `jpg`, `mp3`, `mp4`, `pdf`, `png`, `svg`, `xls` and `xlsx` |
+| `createFile(string $type, array $options, string $generation_type)` | A managed file. When one already exists at the destination, the method returns that file, unless `$options` sets `use_existing` to `FALSE`. `$type` is an `ASSET_TYPE_*` constant of `GeneratedContentAssetGenerator`, and `$generation_type` is `random` or `static`. Random files support `png`, `jpg`, `jpeg` and `txt`. Static files support `doc`, `docx`, `gif`, `jpeg`, `jpg`, `mp3`, `mp4`, `pdf`, `png`, `svg`, `xls` and `xlsx` |
 | `saveTermTree(string $vid, array $tree)` | Saved terms, keyed by ID. Keys with array values become parent terms |
 | `getTermsAtDepth(string $vid, int $depth, bool $load_entities)` | Terms at 1 depth of a vocabulary |
 | `saveMenuTree(string $menu_name, array $tree)` | IDs of the saved menu links |
