@@ -17,7 +17,7 @@ class GeneratedContentExample2Helper extends GeneratedContentHelper {
    * Random tags.
    *
    * @param int|null $count
-   *   Number of term.
+   *   Number of terms.
    *
    * @return \Drupal\taxonomy\TermInterface[]
    *   Terms.

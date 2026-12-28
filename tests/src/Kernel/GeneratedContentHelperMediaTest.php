@@ -141,8 +141,6 @@ class GeneratedContentHelperMediaTest extends GeneratedContentKernelTestBase {
   public function testRandomRealMediaItems(): void {
     $helper = GeneratedContentHelper::getInstance();
 
-    // Assert that when users are not added to the repository they are not
-    // returned.
     $actual_medias = $helper::randomRealMediaItems();
     $this->assertSame([], $actual_medias);
 
@@ -222,8 +220,6 @@ class GeneratedContentHelperMediaTest extends GeneratedContentKernelTestBase {
   public function testStaticMediaItems(): void {
     $helper = GeneratedContentHelper::getInstance();
 
-    // Assert that when users are not added to the repository they are not
-    // returned.
     $actual_medias = $helper::staticMediaItems();
     $this->assertSame([], $actual_medias);
 

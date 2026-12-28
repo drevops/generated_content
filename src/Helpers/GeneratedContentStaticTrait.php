@@ -107,7 +107,7 @@ trait GeneratedContentStaticTrait {
    * Generate a pre-defined static HTML heading.
    *
    * @param int $words
-   *   Optional number of words. Defaults to 10.
+   *   Optional number of words. Defaults to 5.
    * @param int $level
    *   Optional heading level. Defaults to 1.
    * @param string $prefix
@@ -150,7 +150,7 @@ trait GeneratedContentStaticTrait {
    * Generate a pre-defined static set of plain-text paragraphs.
    *
    * @param int $paragraphs
-   *   The number of paragraphs to create. Defaults to 10.
+   *   The number of paragraphs to create. Defaults to 1.
    * @param string $delimiter
    *   Optional delimiter index. Defaults to "\n\n".
    *

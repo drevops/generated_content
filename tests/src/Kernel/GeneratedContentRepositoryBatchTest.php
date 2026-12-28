@@ -12,11 +12,6 @@ use Drupal\generated_content\GeneratedContentRepository;
 /**
  * Tests the batch/info/cache methods of GeneratedContentRepository.
  *
- * The original GeneratedContentRepositoryTest already covers the
- * singleton and tracked/non-tracked entity flows. This file targets
- * the remaining methods: createBatch / removeBatch / regenerateBatch,
- * findInfo, isEmpty, clearCaches, and reset behaviour.
- *
  * @group generated_content
  *
  * @covers \Drupal\generated_content\GeneratedContentRepository
@@ -176,11 +171,9 @@ class GeneratedContentRepositoryBatchTest extends GeneratedContentKernelTestBase
   /**
    * Tests remove() runs through its full per-item / cache / message path.
    *
-   * Repository::remove() is only invoked indirectly today (no callers in
-   * the module's own code paths) but it sits behind public API, so it
-   * needs coverage. The hook_entity_delete -> tracking-table cleanup is
-   * out of scope here - we just confirm remove() does not throw, drops
-   * the in-memory cache, and surfaces the user-facing message.
+   * The test asserts that remove() does not throw, drops the in-memory cache
+   * and adds the user-facing message. It does not assert that
+   * hook_entity_delete() cleans up the tracking table.
    */
   public function testRemove(): void {
     $repository = GeneratedContentRepository::getInstance();

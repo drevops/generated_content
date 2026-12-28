@@ -157,7 +157,6 @@ trait GeneratedContentRandomTrait {
     // Set bits 6-7 to 10.
     $data[8] = chr(ord($data[8]) & 0x3f | 0x80);
 
-    // Output the 36 character UUID.
     return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($data), 4));
   }
 
@@ -281,7 +280,7 @@ trait GeneratedContentRandomTrait {
    * @param array<mixed> $scope
    *   Scope.
    * @param array<mixed> $fillers
-   *   Filters.
+   *   Fillers.
    *
    * @return array<mixed>
    *   Scope after filter.

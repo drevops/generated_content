@@ -49,8 +49,8 @@ class GeneratedContentHelperTermTreeTest extends GeneratedContentKernelTestBase 
     $this->installEntitySchema('taxonomy_term');
     Vocabulary::create(['vid' => $this->vid, 'name' => 'Test Tree'])->save();
 
-    // saveTermTree() / getTermsAtDepth() use the static entityTypeManager
-    // property on the Helper - getInstance() is what populates it.
+    // getInstance() sets the static $entityTypeManager property that
+    // saveTermTree() and getTermsAtDepth() use.
     GeneratedContentHelper::getInstance();
   }
 
@@ -91,7 +91,6 @@ class GeneratedContentHelperTermTreeTest extends GeneratedContentKernelTestBase 
     // 2 parents and 3 children.
     $this->assertCount(5, $terms);
 
-    // getTermsAtDepth uses loadTree under the hood.
     $depth_zero = GeneratedContentHelper::getTermsAtDepth($this->vid, 0);
     $depth_one = GeneratedContentHelper::getTermsAtDepth($this->vid, 1);
 

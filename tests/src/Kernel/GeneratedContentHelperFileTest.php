@@ -143,8 +143,6 @@ class GeneratedContentHelperFileTest extends GeneratedContentKernelTestBase {
   public function testRandomRealFiles(): void {
     $helper = GeneratedContentHelper::getInstance();
 
-    // Assert that when users are not added to the repository they are not
-    // returned.
     $actual_files = $helper::randomRealFiles();
     $this->assertSame([], $actual_files);
 
@@ -226,8 +224,6 @@ class GeneratedContentHelperFileTest extends GeneratedContentKernelTestBase {
   public function testStaticFiles(): void {
     $helper = GeneratedContentHelper::getInstance();
 
-    // Assert that when users are not added to the repository they are not
-    // returned.
     $actual_files = $helper::staticFiles();
     $this->assertSame([], $actual_files);
 

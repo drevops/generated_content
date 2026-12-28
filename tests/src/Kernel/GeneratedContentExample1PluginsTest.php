@@ -16,10 +16,8 @@ use Drupal\user\Entity\User as UserEntity;
 /**
  * Tests the example1 plugins that are not exercised elsewhere.
  *
- * The example1 TaxonomyTermTags plugin is an intentional empty
- * placeholder - the README notes that example2 takes precedence and
- * actually generates terms. This test pins the placeholder's
- * behaviour so it stays empty.
+ * The example1 TaxonomyTermTags plugin is an intentional placeholder that
+ * creates no terms.
  *
  * @group generated_content
  *

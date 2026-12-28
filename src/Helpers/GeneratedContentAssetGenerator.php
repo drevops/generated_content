@@ -402,7 +402,6 @@ class GeneratedContentAssetGenerator {
       imagefilledrectangle($image, $x, $y, $x + $width / 2, $y + $height / 2, $color);
     }
 
-    // Make a perfect circle in the image middle.
     // @phpstan-ignore-next-line
     $color = imagecolorallocate($image, random_int(0, 255), random_int(0, 255), random_int(0, 255));
     $smaller_dimension = min($width, $height);
@@ -417,8 +416,8 @@ class GeneratedContentAssetGenerator {
   /**
    * Generate a static file.
    *
-   * This generator or does not actually generate the file. Instead - it
-   * provides a path to one of the available static files.
+   * This generator creates no file. It provides a path to one of the available
+   * static files.
    *
    * @param string $type
    *   File type.

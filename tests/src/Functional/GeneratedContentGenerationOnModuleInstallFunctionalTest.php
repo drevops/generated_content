@@ -40,9 +40,8 @@ class GeneratedContentGenerationOnModuleInstallFunctionalTest extends GeneratedC
       putenv($env_var);
     }
 
-    // Deliberately install modules in batches to assert that the content is
-    // generated not only when modules installed in bulk but also when
-    // installed one by one.
+    // Modules are installed in batches to cover both a bulk install and a
+    // one-by-one install.
     foreach ($modules_batches as $modules) {
       $this->container->get('module_installer')->install($modules);
     }
