@@ -83,7 +83,7 @@ Sites enable it in development, staging and visual-regression environments, not 
 - reached by: P6 directly; P1 indirectly through existing managed files and real entities that the helpers pick or adopt
 - input: asset generator options, variation directory paths, log message text, and the existing `file` entities and real entities on the site
 - invariants:
-  - I13 With `use_existing` on (the default), `generate()` reuses only a managed file whose `uri` equals `<directory>/<filename>` exactly, with trailing slashes trimmed from `directory`; the default is `public://generated_content/<name>`. Enforced: `src/Helpers/GeneratedContentAssetGenerator.php` `generate()`, `findFileByUri()`.
+  - I13 With `use_existing` on (the default), `generate()` reuses only a managed file whose `uri` equals `<directory>/<filename>` exactly, with trailing slashes trimmed from `directory`; the default is `public://generated_content/<name>`. A reused file that the module did not create is never added to the tracking table. Enforced: `src/Helpers/GeneratedContentAssetGenerator.php` `generate()`, `findFileByUri()`, `isReusedFile()`; `src/GeneratedContentRepository.php` `trackEntity()`.
   - I14 Static assets come only from files with an allowed extension in the module's `assets/` directory or in directories that a subclass returns from `getAssetsDirs()`. Enforced: `src/Helpers/GeneratedContentAssetGenerator.php` `loadAssets()`, `getAssetsExtensions()`, `generatorStaticFile()`.
   - I15 Generated content is staged in `temporary://` and stored through `FileRepositoryInterface::writeData()` as a managed file. Enforced: `src/Helpers/GeneratedContentAssetGenerator.php` `createTempFile()`, `generate()`.
   - I16 A generator from `generatorMap()` runs only if it is callable or an existing method of the current class; otherwise `generate()` throws. Enforced: `src/Helpers/GeneratedContentAssetGenerator.php` `generate()`.
@@ -98,8 +98,8 @@ Sites enable it in development, staging and visual-regression environments, not 
   - I18 Only classes with the `#[GeneratedContent]` attribute under a module's `Plugin/GeneratedContent` namespace that implement `GeneratedContentPluginInterface` are registered. Enforced: `src/Plugin/GeneratedContent/GeneratedContentPluginManager.php` `__construct()`.
   - I19 The helper class named in a definition is used only if it is a subclass of `GeneratedContentHelper`. Enforced: `src/Plugin/GeneratedContent/GeneratedContentPluginBase.php` `resolveHelper()`.
   - I20 `getTotal()` returns the configured total only when it is a positive integer, and the generator default otherwise. Enforced: `src/Plugin/GeneratedContent/GeneratedContentPluginBase.php` `getTotal()`.
-  - I21 The example user generator creates no account for the `anonymous`, `authenticated` or `administrator` roles. Enforced: `modules/generated_content_example1/src/Plugin/GeneratedContent/User.php` `generate()`.
-- sinks: entity `save()` and `delete()` in generators, including the deletion of an existing account whose name equals `generated_<role>_<n>@example.com` in the example user generator; service replacement of `generated_content.asset_generator` in `GeneratedContentExample2ServiceProvider::alter()`
+  - I21 The example user generator creates no account for the `anonymous`, `authenticated` or `administrator` roles, and never changes or deletes an existing account. Enforced: `modules/generated_content_example1/src/Plugin/GeneratedContent/User.php` `generate()`.
+- sinks: entity `save()` in generators; service replacement of `generated_content.asset_generator` in `GeneratedContentExample2ServiceProvider::alter()`
 
 ### S6 Configuration export filter
 - paths: `src/EventSubscriber/**`, `generated_content.module`
@@ -137,6 +137,6 @@ Sites enable it in development, staging and visual-regression environments, not 
 - sinks: the generator plugins an agent writes, which are P6 code
 
 ## Global invariants
-- G1 Delete, Regenerate and uninstall delete only entities whose `entity_type`, `bundle` and `entity_id` are rows in the `generated_content` table. Enforced: `src/GeneratedContentRepository.php` `removeTrackedEntities()`, `removeSingle()`, `removeAll()`; `generated_content.install` `generated_content_uninstall()`.
+- G1 Delete, Regenerate and uninstall delete only entities whose `entity_type`, `bundle` and `entity_id` are rows in the `generated_content` table. Untracked child terms of a removed term, and untracked nodes, node revisions and comments of a removed user, are kept. Core still removes what is attached to a removed entity, such as the comments on a node and the menu links to it. Enforced: `src/GeneratedContentRepository.php` `removeTrackedEntities()`, `detachUntrackedTerms()`, `reassignUntrackedContent()`, `removeSingle()`, `removeAll()`; `generated_content.install` `generated_content_uninstall()`.
 - G2 Every generation path resolves generators from plugin definitions through `getInfo()` or `findInfo()`; no form, Drush or environment input names a class, callable or file. Enforced: `src/Form/GeneratedContentForm.php` `collectSelectedInfo()`, `src/Commands/GeneratedContentCommands.php` `createContent()`, `src/GeneratedContentBatchService.php` `processItem()`, `src/GeneratedContentRepository.php` `createEntities()`.
 - G3 Repository secrets reach only the deploy job and the Codecov step; other jobs get only `GITHUB_TOKEN` with the scopes their `permissions` grant. Enforced: `.github/workflows/deploy.yml` `env`, `.github/workflows/test.yml` step `Upload coverage report to Codecov`.

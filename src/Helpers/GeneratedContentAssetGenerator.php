@@ -7,6 +7,7 @@ namespace Drupal\generated_content\Helpers;
 use Drupal\Component\Utility\Random;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Extension\ModuleExtensionList;
+use Drupal\Core\File\FileExists;
 use Drupal\Core\File\FileSystemInterface;
 use Drupal\file\FileInterface;
 use Drupal\file\FileRepositoryInterface;
@@ -78,6 +79,23 @@ class GeneratedContentAssetGenerator {
   protected array $assets;
 
   /**
+   * IDs of the files that generate() created in this process.
+   *
+   * Static, because the service is instantiated again when the container is
+   * rebuilt.
+   *
+   * @var array<int|string, bool>
+   */
+  protected static array $createdFileIds = [];
+
+  /**
+   * IDs of the files that generate() returned but did not create.
+   *
+   * @var array<int|string, bool>
+   */
+  protected static array $reusedFileIds = [];
+
+  /**
    * Constructor.
    */
   public function __construct(
@@ -117,7 +135,8 @@ class GeneratedContentAssetGenerator {
    *   - directory: (optional) Destination directory of the generated asset.
    *     Defaults to 'public://generated_content'.
    *   - use_existing: (optional) Use existing asset instead of re-generating.
-   *     Defaults to TRUE.
+   *     Defaults to TRUE. Delete and Regenerate keep a reused file unless it
+   *     is already tracked.
    * @param string $generation_type
    *   Generation type as defined in generatorMap(). New generation types may
    *   be used in descendant classes, if required to define a custom generation
@@ -148,6 +167,8 @@ class GeneratedContentAssetGenerator {
     if ($options['use_existing']) {
       $file = $this->findFileByUri($uri);
       if ($file instanceof FileInterface) {
+        static::recordFile($file, TRUE);
+
         return $file;
       }
     }
@@ -195,7 +216,47 @@ class GeneratedContentAssetGenerator {
       throw new \Exception('Failed get content of file ' . $generated_filepath);
     }
 
-    return $this->fileRepository->writeData($file_content, $uri);
+    // The file repository updates the managed file at the destination when
+    // that file is missing from the disk.
+    $destination = $this->fileSystem->getDestinationFilename($uri, FileExists::Rename);
+    $existing = $this->findFileByUri((string) $destination);
+
+    $file = $this->fileRepository->writeData($file_content, $uri);
+    static::recordFile($file, $existing instanceof FileInterface);
+
+    return $file;
+  }
+
+  /**
+   * Check if a file existed before generate() returned it.
+   *
+   * @param \Drupal\file\FileInterface $file
+   *   Managed file.
+   *
+   * @return bool
+   *   TRUE if generate() returned the file without creating it.
+   */
+  public static function isReusedFile(FileInterface $file): bool {
+    return isset(self::$reusedFileIds[$file->id()]);
+  }
+
+  /**
+   * Record a file that generate() returns as created or reused.
+   *
+   * A file created in this process stays recorded as created.
+   *
+   * @param \Drupal\file\FileInterface $file
+   *   Managed file.
+   * @param bool $is_existing
+   *   Whether the file existed before the call.
+   */
+  protected static function recordFile(FileInterface $file, bool $is_existing): void {
+    if (!$is_existing) {
+      self::$createdFileIds[$file->id()] = TRUE;
+    }
+    elseif (!isset(self::$createdFileIds[$file->id()])) {
+      self::$reusedFileIds[$file->id()] = TRUE;
+    }
   }
 
   /**

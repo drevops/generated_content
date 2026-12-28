@@ -9,12 +9,16 @@ use Drupal\Core\Database\Connection;
 use Drupal\Core\Database\Statement\FetchAs;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\Core\DependencyInjection\DependencySerializationTrait;
+use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\generated_content\Plugin\GeneratedContent\GeneratedContentPluginManager;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Utility\Error;
+use Drupal\file\FileInterface;
+use Drupal\generated_content\Helpers\GeneratedContentAssetGenerator;
+use Drupal\user\EntityOwnerInterface;
 use Psr\Log\LogLevel;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -497,10 +501,16 @@ class GeneratedContentRepository implements ContainerInjectionInterface {
   /**
    * Track the entity permanently in the generated content table.
    *
+   * A reused file that the module did not create is not tracked.
+   *
    * @param \Drupal\Core\Entity\EntityInterface $entity
    *   The entity.
    */
   protected function trackEntity(EntityInterface $entity): void {
+    if ($entity instanceof FileInterface && GeneratedContentAssetGenerator::isReusedFile($entity)) {
+      return;
+    }
+
     try {
       $data = [
         'entity_type' => $entity->getEntityTypeId(),
@@ -528,6 +538,9 @@ class GeneratedContentRepository implements ContainerInjectionInterface {
    *   Bundle.
    * @param string|int|null $entity_id
    *   Entity id.
+   *
+   * @throws \Drupal\Core\Entity\EntityStorageException
+   *   When untracked content can't be kept. No tracked entity is deleted then.
    */
   protected function removeTrackedEntities(?string $entity_type = NULL, ?string $bundle = NULL, $entity_id = NULL): void {
     $bundle = $bundle ?: $entity_type;
@@ -553,27 +566,163 @@ class GeneratedContentRepository implements ContainerInjectionInterface {
       $query = $query->execute();
 
       $results = $query->fetchAll(FetchAs::Associative);
-      foreach ($results as $result) {
-        try {
-          $entity = $this->entityTypeManager->getStorage($result['entity_type'])
-            ->load($result['entity_id']);
-          if ($entity) {
-            $entity->delete();
-            unset($this->entities[$result['entity_type']][$result['bundle']][$result['entity_id']]);
-          }
-        }
-        catch (\Exception $exception) {
-          // @codeCoverageIgnoreStart
-          $this->loggerChannel->log(LogLevel::ERROR, ERROR::DEFAULT_ERROR_MESSAGE, Error::decodeException($exception));
-          // @codeCoverageIgnoreEnd
-        }
-      }
     }
     catch (\Exception $exception) {
       // @codeCoverageIgnoreStart
       $this->loggerChannel->log(LogLevel::ERROR, ERROR::DEFAULT_ERROR_MESSAGE, Error::decodeException($exception));
+
+      return;
       // @codeCoverageIgnoreEnd
     }
+
+    // A failure must reach the caller, so it creates no replacements for the
+    // tracked entities that remain.
+    $this->detachUntrackedTerms($this->filterEntityIds($results, 'taxonomy_term'));
+    $this->reassignUntrackedContent($this->filterEntityIds($results, 'user'));
+
+    foreach ($results as $result) {
+      try {
+        $entity = $this->entityTypeManager->getStorage($result['entity_type'])
+          ->load($result['entity_id']);
+        if ($entity) {
+          $entity->delete();
+          unset($this->entities[$result['entity_type']][$result['bundle']][$result['entity_id']]);
+        }
+      }
+      catch (\Exception $exception) {
+        // @codeCoverageIgnoreStart
+        $this->loggerChannel->log(LogLevel::ERROR, ERROR::DEFAULT_ERROR_MESSAGE, Error::decodeException($exception));
+        // @codeCoverageIgnoreEnd
+      }
+    }
+  }
+
+  /**
+   * Get the entity IDs of one entity type from tracking table rows.
+   *
+   * @param array<mixed> $rows
+   *   Rows of the tracking table.
+   * @param string $entity_type
+   *   Entity type.
+   *
+   * @return array<int|string>
+   *   Entity IDs.
+   */
+  protected function filterEntityIds(array $rows, string $entity_type): array {
+    return array_column(array_filter($rows, fn(array $row): bool => $row['entity_type'] === $entity_type), 'entity_id');
+  }
+
+  /**
+   * Get the entity IDs that have no row in the tracking table.
+   *
+   * @param string $entity_type
+   *   Entity type.
+   * @param array<int|string> $entity_ids
+   *   Entity IDs to check.
+   *
+   * @return array<int|string>
+   *   Untracked entity IDs.
+   */
+  protected function getUntrackedIds(string $entity_type, array $entity_ids): array {
+    $tracked_ids = $this->database->select('generated_content', 'gc')
+      ->fields('gc', ['entity_id'])
+      ->condition('entity_type', $entity_type)
+      ->execute()
+      ->fetchCol();
+
+    return array_diff($entity_ids, $tracked_ids);
+  }
+
+  /**
+   * Remove terms from the parents of their untracked child terms.
+   *
+   * Core deletes a term together with its last parent. A child term with no
+   * other parent moves to the root of the vocabulary.
+   *
+   * @param array<int|string> $term_ids
+   *   IDs of the terms to remove from the parents.
+   */
+  protected function detachUntrackedTerms(array $term_ids): void {
+    if ($term_ids === []) {
+      return;
+    }
+
+    $storage = $this->entityTypeManager->getStorage('taxonomy_term');
+    $child_ids = $storage->getQuery()->accessCheck(FALSE)->condition('parent', $term_ids, 'IN')->execute();
+
+    /** @var \Drupal\taxonomy\TermInterface $child */
+    foreach ($storage->loadMultiple($this->getUntrackedIds('taxonomy_term', $child_ids)) as $child) {
+      $child->get('parent')->filter(fn($item): bool => !in_array($item->target_id, $term_ids));
+      // Content moderation forces a new revision unless the entity is syncing.
+      $child->setNewRevision(FALSE);
+      $child->setSyncing(TRUE);
+      $child->save();
+    }
+  }
+
+  /**
+   * Reassign untracked nodes and comments of users to the anonymous user.
+   *
+   * Core deletes the nodes, node revisions and comments of a deleted user.
+   *
+   * @param array<int|string> $user_ids
+   *   IDs of the users that own the content.
+   */
+  protected function reassignUntrackedContent(array $user_ids): void {
+    if ($user_ids === []) {
+      return;
+    }
+
+    foreach (['node', 'comment'] as $entity_type) {
+      if (!$this->entityTypeManager->hasDefinition($entity_type)) {
+        continue;
+      }
+
+      $storage = $this->entityTypeManager->getStorage($entity_type);
+      $query = $storage->getQuery()->accessCheck(FALSE)->condition('uid', $user_ids, 'IN');
+
+      if ($storage->getEntityType()->isRevisionable()) {
+        // The result is keyed by revision ID.
+        $revision_ids = array_keys($this->getUntrackedIds($entity_type, $query->allRevisions()->execute()));
+        $entities = $storage->loadMultipleRevisions($revision_ids);
+      }
+      else {
+        $entities = $storage->loadMultiple($this->getUntrackedIds($entity_type, $query->execute()));
+      }
+
+      foreach ($entities as $entity) {
+        $this->reassignOwner($entity, $user_ids);
+      }
+    }
+  }
+
+  /**
+   * Reassign the translations of an entity to the anonymous user.
+   *
+   * @param \Drupal\Core\Entity\EntityInterface $entity
+   *   The entity, or 1 of its revisions.
+   * @param array<int|string> $user_ids
+   *   IDs of the owners to replace.
+   */
+  protected function reassignOwner(EntityInterface $entity, array $user_ids): void {
+    if (!$entity instanceof ContentEntityInterface) {
+      return;
+    }
+
+    foreach (array_keys($entity->getTranslationLanguages()) as $langcode) {
+      $translation = $entity->getTranslation($langcode);
+
+      if ($translation instanceof EntityOwnerInterface && in_array($translation->getOwnerId(), $user_ids)) {
+        $translation->setOwnerId(0);
+      }
+    }
+
+    if ($entity->getEntityType()->isRevisionable()) {
+      $entity->setNewRevision(FALSE);
+    }
+
+    $entity->setSyncing(TRUE);
+    $entity->save();
   }
 
 }
