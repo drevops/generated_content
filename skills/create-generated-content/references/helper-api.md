@@ -14,7 +14,7 @@ Each `random*` and `static*` pick returns entities that a plugin generated, eith
 | Media | `randomMediaItem(?string $bundle)`, `randomMediaItems(?string $bundle, ?int $count)` | `staticMediaItem(?string $bundle)`, `staticMediaItems(?string $bundle, ?int $count)` | `randomRealMediaItem(?string $bundle)`, `randomRealMediaItems(?string $bundle, ?int $count)` |
 | File | `randomFile(?string $extension)`, `randomFiles(?string $extension, ?int $count)` | `staticFile(?string $extension)`, `staticFiles(?string $extension, ?int $count)` | `randomRealFile(?string $extension)`, `randomRealFiles(?string $extension, ?int $count)` |
 
-A singular pick returns `NULL` when it finds nothing, and a plural pick returns an empty array. The `random*` and `randomReal*` plural picks return 5 items when the count is omitted. `randomUsers()`, `randomRealUsers()` and the `static*` plural picks return every item. `randomRealFile()` and `randomRealFiles()` take the first matches, so they return the same files on every call.
+A singular pick returns `NULL` when it finds nothing, and a plural pick returns an empty array. The `random*` and `randomReal*` plural picks return up to 5 items when the count is omitted. `randomUsers()`, `randomRealUsers()` and the `static*` plural picks return every item. `randomRealFile()` and `randomRealFiles()` take the first matches, so they return the same files on every call.
 
 ## Field values
 
@@ -69,7 +69,7 @@ A singular pick returns `NULL` when it finds nothing, and a plural pick returns 
 | `saveTermTree(string $vid, array $tree)` | Saved terms, keyed by ID. Keys with array values become parent terms |
 | `getTermsAtDepth(string $vid, int $depth, bool $load_entities)` | Terms at 1 depth of a vocabulary |
 | `saveMenuTree(string $menu_name, array $tree)` | IDs of the saved menu links |
-| `replaceTokens(string $string, array $replacements, ?callable $cb, string $begin_token, string $end_token)` | `$string` with each `{key}` replaced by its value. `$cb` processes each value first, and the last 2 arguments replace the `{` and `}` boundaries |
+| `replaceTokens(string $string, array $replacements, ?callable $cb, string $begin_token, string $end_token)` | `$string` with each `{key}` replaced by its value. `$cb` processes each value first, and the last 2 arguments set boundaries other than `{` and `}` |
 
 ## Variations
 

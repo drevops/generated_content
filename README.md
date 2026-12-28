@@ -65,12 +65,12 @@ Write 1 generator per entity type and bundle. When 2 generators share both, only
 
 ### Generate from the administration page
 
-The page at `/admin/config/development/generated-content` needs the `generate content` permission. Select the generators to run, or select none to run all of them, then click **Generate**, **Delete** or **Regenerate**. **Delete** and **Regenerate** remove only tracked entities, and they keep the untracked content that depends on a removed term or user:
+The page at `/admin/config/development/generated-content` needs the `generate content` permission. Select 1 or more generators, or select none to apply the button to all of them, then click **Generate**, **Delete** or **Regenerate**. **Delete** and **Regenerate** remove only tracked entities, and they keep the untracked content that depends on a removed term or user:
 
 - Child terms of a removed term move to the root of the vocabulary, unless they have another parent.
 - Nodes and comments of a removed user move to the anonymous user.
 
-Uninstalling Generated Content also deletes every tracked entity.
+Uninstalling Generated Content deletes every tracked entity and keeps untracked content in the same way.
 
 A generator with `configurable_total: TRUE` in its attribute gets a **Total** field. **Generate** and **Regenerate** pass the value to the generator, which reads it with `$this->getTotal($default)`.
 
@@ -157,7 +157,7 @@ The `#[GeneratedContent]` attribute takes these parameters:
 | `weight` | No | `0` | Run order. Generators with a lower weight run first. |
 | `tracking` | No | `TRUE` | If `TRUE`, the module records the generated entities in its tracking table. If `FALSE`, it keeps them in memory for the current run only, so **Delete** and **Regenerate** leave them in place. |
 | `label` | No | None | Label of the generator. |
-| `helper` | No | `GeneratedContentHelper` | Helper class that `$this->helper` returns. The class extends `GeneratedContentHelper`. |
+| `helper` | No | `GeneratedContentHelper` | Helper class that `$this->helper` returns. A custom class extends `GeneratedContentHelper`. |
 | `configurable_total` | No | `FALSE` | If `TRUE`, the generation page shows a **Total** field for the generator. Set it only when `generate()` calls `$this->getTotal()`. |
 
 To alter plugin definitions at runtime, implement `hook_generated_content_plugin_alter()`.
@@ -169,7 +169,7 @@ To alter plugin definitions at runtime, implement `hook_generated_content_plugin
 1. Random and static text, such as sentences, names, paragraphs and rich text. Dates, email addresses and URLs are random only.
 2. Random and static files of different types, generated on the fly or copied from bundled assets. When a managed file already exists at the destination, the helper returns that file. **Delete** and **Regenerate** keep it unless it's already tracked.
 3. Random and static picks from the generated users, nodes, terms, media items and files.
-4. Picks from existing entities that the module didn't generate. These picks are random, except for files, where the helper takes the first matches.
+4. Picks from existing entities that the module didn't generate. These picks are random, except for files, where the helper returns the first ones it finds.
 5. Random and static picks from the allowed values of a list field.
 6. Taxonomy term trees and menu link trees built from nested arrays.
 7. Token replacement in strings.
@@ -181,13 +181,13 @@ To add asset types, replace the `generated_content.asset_generator` service with
 
 ### Random and static content
 
-Random content fills entities so the site looks populated. If your deployments enable the generator modules on a fresh database each time, random content changes on every deployment.
+Random content fills entities so the site looks populated. If your deployments generate content on a fresh database each time, random content changes on every deployment.
 
 Static content stays the same between deployments, so every page and its alias stay the same too. Visual Regression testing during a release depends on this: the tool compares pages with known aliases in 2 environments and reports the differences.
 
 ### Configuration export
 
-`drush config:export` and the full export archive leave `generated_content` out of the module list in `core.extension`. The module removes the entry on core's configuration export event, so it needs no other module. The single-item export form reads the active configuration, so it still lists the module. The [Config Ignore](https://www.drupal.org/project/config_ignore) module ignores the same entry.
+`drush config:export` and the full export archive leave `generated_content` out of the module list in `core.extension`. The module removes the entry on core's configuration export event, so it needs no other module. The single-item export form reads the active configuration, so it still lists the module. When the [Config Ignore](https://www.drupal.org/project/config_ignore) module is installed, it ignores the same entry.
 
 ## Additional requirements
 
@@ -245,7 +245,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for local development, building the site,
 
 ## Security
 
-Generated Content creates content from the generator code you write and the asset files it bundles. The module's logger writes each `$this->helper::log()` message to 3 places:
+Generated Content creates content from the generator code you write and from its bundled asset files. The module's logger writes each `$this->helper::log()` message to 3 places:
 
 - The watchdog log and the Drush console get the message with its HTML tags stripped.
 - Drupal's status messages render the message as HTML, so escape every value you interpolate into it, such as an entity label. `$entity->toLink()->toString()` escapes the label.
