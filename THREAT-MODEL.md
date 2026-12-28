@@ -21,7 +21,7 @@ Sites enable it in development, staging and visual-regression environments, not 
 
 ## Assets
 - A1 Entities and user accounts that the module did not generate: losing them through Delete, Regenerate, uninstall or a generator is data loss on the owner's site.
-- A2 User-uploaded managed files: a file that the asset generator adopts is tracked as generated, so a later Delete or Regenerate deletes it, and generated entities show it in new places.
+- A2 User-uploaded managed files: a file that the asset generator reuses appears in new places, on generated entities. The module doesn't track a reused file, so Delete and Regenerate keep it unless it's already tracked.
 - A3 The administrator's session on admin pages: the messenger copy of every `GeneratedContentLogger::log()` message renders as markup.
 - A4 `DEPLOY_SSH_KEY` and the other deploy secrets: push access to the Drupal.org project repository.
 - A5 Integrity of the code on Drupal.org: the branches and version tags that every site installing the module pulls.
