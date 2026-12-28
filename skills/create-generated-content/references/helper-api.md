@@ -14,7 +14,7 @@ Each `random*` and `static*` pick returns entities that a plugin generated, eith
 | Media | `randomMediaItem(?string $bundle)`, `randomMediaItems(?string $bundle, ?int $count)` | `staticMediaItem(?string $bundle)`, `staticMediaItems(?string $bundle, ?int $count)` | `randomRealMediaItem(?string $bundle)`, `randomRealMediaItems(?string $bundle, ?int $count)` |
 | File | `randomFile(?string $extension)`, `randomFiles(?string $extension, ?int $count)` | `staticFile(?string $extension)`, `staticFiles(?string $extension, ?int $count)` | `randomRealFile(?string $extension)`, `randomRealFiles(?string $extension, ?int $count)` |
 
-A singular pick returns `NULL` when it finds nothing, and a plural pick returns an empty array. The `random*` and `randomReal*` plural picks return 5 items when the count is omitted. `randomUsers()`, `randomRealUsers()` and the `static*` plural picks return every item.
+A singular pick returns `NULL` when it finds nothing, and a plural pick returns an empty array. The `random*` and `randomReal*` plural picks return 5 items when the count is omitted. `randomUsers()`, `randomRealUsers()` and the `static*` plural picks return every item. `randomRealFile()` and `randomRealFiles()` take the first matches, so they return the same files on every call.
 
 ## Field values
 
@@ -23,7 +23,7 @@ A singular pick returns `NULL` when it finds nothing, and a plural pick returns 
 | `randomFieldAllowedValue(string $entity_type, string $bundle, string $field_name)` | 1 random key from a list field's allowed values, as a string |
 | `randomFieldAllowedValues(string $entity_type, string $bundle, string $field_name, ?int $count)` | Random keys, or every key when the count is omitted |
 | `staticFieldAllowedValue(string $entity_type, string $bundle, string $field_name)` | The next key in order, as a string |
-| `staticFieldAllowedValues(string $entity_type, string $bundle, string $field_name, ?int $count)` | The next keys in order |
+| `staticFieldAllowedValues(string $entity_type, string $bundle, string $field_name, ?int $count)` | The next keys in order, or every key when the count is omitted |
 
 ## Random values
 
@@ -31,11 +31,11 @@ A singular pick returns `NULL` when it finds nothing, and a plural pick returns 
 |---|---|
 | `randomSentence(int $min_word_count, int $max_word_count)` | A sentence of 5 to 10 words by default |
 | `randomString(int $length)` | Random characters |
-| `randomName(int $length)` | Random lowercase letters and digits that start with a letter |
+| `randomName(int $length)` | Random letters and digits that start with a lowercase letter |
 | `randomAbbreviation(int $length)` | A short `randomName()` |
 | `randomPlainParagraph()` | A paragraph of plain text |
 | `randomHtmlParagraph()` | A paragraph wrapped in `<p>` |
-| `randomHtmlHeading(int $min_word_count, int $max_word_count, int $level, string $prefix)` | A heading tag |
+| `randomHtmlHeading(int $min_word_count, int $max_word_count, int $level, string $prefix)` | A heading tag. A `$level` of `0` picks a random level from 2 to 5 |
 | `randomRichText(int $min_paragraph_count, int $max_paragraph_count, string $prefix)` | Headings and paragraphs as HTML |
 | `randomEmail(?string $domain)` | An email address |
 | `randomUrl(?string $domain)` | An absolute URL |
@@ -44,9 +44,9 @@ A singular pick returns `NULL` when it finds nothing, and a plural pick returns 
 | `randomTimestamp(string $from, string $to)` | A Unix timestamp between 2 relative dates, such as `-1 year` and `now` |
 | `randomDate(string $start, string $finish, bool $with_time)` | A `Y-m-d` date, or `Y-m-d\TH:i:00` with time |
 | `randomDateRange(string $start, string $finish, string $format)` | An array with `value` and `end_value` |
-| `randomArrayItem(array $haystack)` | 1 random item |
+| `randomArrayItem(array $haystack)` | 1 random item, or `FALSE` when the array is empty |
 | `randomArrayItems(array $haystack, int $count)` | Random items |
-| `randomDisperse(array $scope, array $fillers)` | `$scope` with each filler inserted at a random position |
+| `randomDisperse(array $scope, array $fillers)` | `$scope` with each filler replacing the item at a random position, or added at the end |
 
 ## Static values
 
@@ -65,11 +65,11 @@ A singular pick returns `NULL` when it finds nothing, and a plural pick returns 
 
 | Method | Returns |
 |---|---|
-| `createFile(string $type, array $options, string $generation_type)` | A new managed file. `$type` is an `ASSET_TYPE_*` constant of `GeneratedContentAssetGenerator`, and `$generation_type` is `random` or `static`. Random files support `png`, `jpg`, `jpeg` and `txt`. Static files support `doc`, `docx`, `gif`, `jpeg`, `jpg`, `mp3`, `mp4`, `pdf`, `png`, `svg`, `xls` and `xlsx` |
+| `createFile(string $type, array $options, string $generation_type)` | A managed file. When one already exists at the destination, the method returns that file. `$type` is an `ASSET_TYPE_*` constant of `GeneratedContentAssetGenerator`, and `$generation_type` is `random` or `static`. Random files support `png`, `jpg`, `jpeg` and `txt`. Static files support `doc`, `docx`, `gif`, `jpeg`, `jpg`, `mp3`, `mp4`, `pdf`, `png`, `svg`, `xls` and `xlsx` |
 | `saveTermTree(string $vid, array $tree)` | Saved terms, keyed by ID. Keys with array values become parent terms |
 | `getTermsAtDepth(string $vid, int $depth, bool $load_entities)` | Terms at 1 depth of a vocabulary |
 | `saveMenuTree(string $menu_name, array $tree)` | IDs of the saved menu links |
-| `replaceTokens(string $string, array $replacements, ?callable $cb)` | `$string` with each `{key}` replaced by its value |
+| `replaceTokens(string $string, array $replacements, ?callable $cb, string $begin_token, string $end_token)` | `$string` with each `{key}` replaced by its value. `$cb` processes each value first, and the last 2 arguments replace the `{` and `}` boundaries |
 
 ## Variations
 
@@ -78,9 +78,9 @@ A variation is an array of field values for 1 entity. `modules/generated_content
 | Method | Returns |
 |---|---|
 | `variationRandomValue(array $variation)` | The variation with each `NULL` turned into a random boolean and each array turned into 1 of its items |
-| `variationFormatInfo(array $variation)` | A short summary of the variation, for titles and revision logs |
-| `variationCreateNode(string $bundle, array $variation, int $variation_idx, ?callable $postprocess_callback)` | An unsaved node, filled by the callback |
-| `variationFetchAll(string $callback_prefix, ?string $path)` | Variations returned by functions whose names start with the prefix, from the `*.inc` files in `$path` |
+| `variationFormatInfo(array $variation, int $name_length)` | A short summary of the variation, for titles and revision logs. Each key is cut to 3 characters by default |
+| `variationCreateNode(string $bundle, array $variation, int $variation_idx, ?callable $postprocess_callback)` | An unsaved node, filled by the callback. The variation needs a `status` key. The title is a placeholder until the callback sets one |
+| `variationFetchAll(string $callback_prefix, ?string $path)` | Variations returned by functions whose names start with the prefix, from the `*.inc` files in `$path`. Write the prefix in lowercase. A function named `<prefix>post_process` receives all the variations and returns the final list |
 
 ## Repository and logging
 
