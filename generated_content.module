@@ -26,7 +26,7 @@ function generated_content_entity_delete(EntityInterface $entity): void {
   }
   catch (\Exception $exception) {
     $logger = \Drupal::logger('generated_content');
-    $logger->log(LogLevel::ERROR, ERROR::DEFAULT_ERROR_MESSAGE, Error::decodeException($exception));
+    $logger->log(LogLevel::ERROR, Error::DEFAULT_ERROR_MESSAGE, Error::decodeException($exception));
   }
 }
 

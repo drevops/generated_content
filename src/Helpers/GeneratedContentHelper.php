@@ -162,11 +162,12 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
     /** @var \Drupal\user\UserInterface[] $users */
     $users = static::randomEntities('user', 'user', 1);
     $user = reset($users);
+
     if ($user) {
       return $user;
     }
-    return NULL;
 
+    return NULL;
   }
 
   /**
@@ -500,6 +501,7 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
     /** @var \Drupal\taxonomy\TermInterface[] $terms */
     $terms = static::staticEntities('taxonomy_term', $vid, 1);
     $term = reset($terms);
+
     if ($term) {
       return $term;
     }

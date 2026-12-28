@@ -20,6 +20,7 @@ trait GeneratedContentRandomTrait {
     $randomiser = new Random();
 
     $content = $randomiser->sentences(mt_rand($min_word_count, $max_word_count), TRUE);
+
     return rtrim($content, '.') . '.';
   }
 
