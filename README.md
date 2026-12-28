@@ -70,6 +70,8 @@ The page at `/admin/config/development/generated-content` needs the `generate co
 - Child terms of a removed term move to the root of the vocabulary, unless they have another parent.
 - Nodes and comments of a removed user move to the anonymous user.
 
+Uninstalling Generated Content also deletes every tracked entity.
+
 A generator with `configurable_total: TRUE` in its attribute gets a **Total** field. **Generate** and **Regenerate** pass the value to the generator, which reads it with `$this->getTotal($default)`.
 
 ### Generate with Drush
@@ -84,16 +86,16 @@ The command runs the generator once. A generator reads `{total}` with `$this->ge
 
 ### Generate on module install
 
-To generate content when a module is installed, set the `GENERATED_CONTENT_CREATE` environment variable to `1`. Generation runs when the installed module provides generators, or is Generated Content itself. It runs only while no generated content is tracked yet, and skips installs during configuration synchronization.
+To generate content when a module is installed, set the `GENERATED_CONTENT_CREATE` environment variable to `1`. Generation starts when the installed module provides generators, or is Generated Content itself. It runs the generators of every enabled module. It starts only while no generated content is tracked yet, and skips installs during configuration synchronization.
 
 To run only some generators, list them in the `GENERATED_CONTENT_ITEMS` environment variable as comma-separated `{entity_type}-{bundle}` values:
 
 ```bash
-# Generate all items in my_module module when it is enabled.
-GENERATED_CONTENT_CREATE=1 drush pm-enable my_module
+# Run every generator on the site when my_module is installed.
+GENERATED_CONTENT_CREATE=1 drush pm:install my_module
 
-# Generate only selected items in my_module module when it is enabled.
-GENERATED_CONTENT_CREATE=1 GENERATED_CONTENT_ITEMS=media-image,taxonomy_term-tags,node-page drush pm-enable my_module
+# Run only the listed generators when my_module is installed.
+GENERATED_CONTENT_CREATE=1 GENERATED_CONTENT_ITEMS=media-image,taxonomy_term-tags,node-page drush pm:install my_module
 ```
 
 ### Example generator for tags
@@ -164,10 +166,10 @@ To alter plugin definitions at runtime, implement `hook_generated_content_plugin
 
 `GeneratedContentHelper` is a singleton class. It provides:
 
-1. Random and static scalar values, such as sentences, names, paragraphs, rich text, dates, email addresses and URLs.
+1. Random and static text, such as sentences, names, paragraphs and rich text. Dates, email addresses and URLs are random only.
 2. Random and static files of different types, generated on the fly or copied from bundled assets. When a managed file already exists at the destination, the helper returns that file. **Delete** and **Regenerate** keep it unless it's already tracked.
 3. Random and static picks from the generated users, nodes, terms, media items and files.
-4. Random picks from existing entities that the module didn't generate.
+4. Picks from existing entities that the module didn't generate. These picks are random, except for files, where the helper takes the first matches.
 5. Random and static picks from the allowed values of a list field.
 6. Taxonomy term trees and menu link trees built from nested arrays.
 7. Token replacement in strings.
