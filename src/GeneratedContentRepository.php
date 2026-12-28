@@ -538,6 +538,9 @@ class GeneratedContentRepository implements ContainerInjectionInterface {
    *   Bundle.
    * @param string|int|null $entity_id
    *   Entity id.
+   *
+   * @throws \Drupal\Core\Entity\EntityStorageException
+   *   When untracked content can't be kept. No tracked entity is deleted then.
    */
   protected function removeTrackedEntities(?string $entity_type = NULL, ?string $bundle = NULL, $entity_id = NULL): void {
     $bundle = $bundle ?: $entity_type;
@@ -563,29 +566,34 @@ class GeneratedContentRepository implements ContainerInjectionInterface {
       $query = $query->execute();
 
       $results = $query->fetchAll(FetchAs::Associative);
-      $this->detachUntrackedTerms($this->filterEntityIds($results, 'taxonomy_term'));
-      $this->reassignUntrackedContent($this->filterEntityIds($results, 'user'));
-
-      foreach ($results as $result) {
-        try {
-          $entity = $this->entityTypeManager->getStorage($result['entity_type'])
-            ->load($result['entity_id']);
-          if ($entity) {
-            $entity->delete();
-            unset($this->entities[$result['entity_type']][$result['bundle']][$result['entity_id']]);
-          }
-        }
-        catch (\Exception $exception) {
-          // @codeCoverageIgnoreStart
-          $this->loggerChannel->log(LogLevel::ERROR, ERROR::DEFAULT_ERROR_MESSAGE, Error::decodeException($exception));
-          // @codeCoverageIgnoreEnd
-        }
-      }
     }
     catch (\Exception $exception) {
       // @codeCoverageIgnoreStart
       $this->loggerChannel->log(LogLevel::ERROR, ERROR::DEFAULT_ERROR_MESSAGE, Error::decodeException($exception));
+
+      return;
       // @codeCoverageIgnoreEnd
+    }
+
+    // A failure must reach the caller, so it creates no replacements for the
+    // tracked entities that remain.
+    $this->detachUntrackedTerms($this->filterEntityIds($results, 'taxonomy_term'));
+    $this->reassignUntrackedContent($this->filterEntityIds($results, 'user'));
+
+    foreach ($results as $result) {
+      try {
+        $entity = $this->entityTypeManager->getStorage($result['entity_type'])
+          ->load($result['entity_id']);
+        if ($entity) {
+          $entity->delete();
+          unset($this->entities[$result['entity_type']][$result['bundle']][$result['entity_id']]);
+        }
+      }
+      catch (\Exception $exception) {
+        // @codeCoverageIgnoreStart
+        $this->loggerChannel->log(LogLevel::ERROR, ERROR::DEFAULT_ERROR_MESSAGE, Error::decodeException($exception));
+        // @codeCoverageIgnoreEnd
+      }
     }
   }
 
@@ -645,6 +653,9 @@ class GeneratedContentRepository implements ContainerInjectionInterface {
     /** @var \Drupal\taxonomy\TermInterface $child */
     foreach ($storage->loadMultiple($this->getUntrackedIds('taxonomy_term', $child_ids)) as $child) {
       $child->get('parent')->filter(fn($item): bool => !in_array($item->target_id, $term_ids));
+      // Content moderation forces a new revision unless the entity is syncing.
+      $child->setNewRevision(FALSE);
+      $child->setSyncing(TRUE);
       $child->save();
     }
   }

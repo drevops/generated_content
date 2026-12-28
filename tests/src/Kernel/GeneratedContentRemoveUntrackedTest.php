@@ -6,6 +6,8 @@ namespace Drupal\Tests\generated_content\Kernel;
 
 use Drupal\comment\Entity\Comment;
 use Drupal\comment\Tests\CommentTestTrait;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Entity\EntityStorageException;
 use Drupal\file\FileInterface;
 use Drupal\generated_content\GeneratedContentRepository;
 use Drupal\generated_content\Helpers\GeneratedContentAssetGenerator;
@@ -13,6 +15,7 @@ use Drupal\node\Entity\Node;
 use Drupal\node\NodeInterface;
 use Drupal\taxonomy\Entity\Term;
 use Drupal\taxonomy\TermInterface;
+use Drupal\Tests\content_moderation\Traits\ContentModerationTestTrait;
 use Drupal\Tests\generated_content\Traits\GeneratedContentTestFileTrait;
 use Drupal\Tests\generated_content\Traits\GeneratedContentTestTermTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -29,6 +32,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 class GeneratedContentRemoveUntrackedTest extends GeneratedContentKernelTestBase {
 
   use CommentTestTrait;
+  use ContentModerationTestTrait;
   use GeneratedContentTestFileTrait;
   use GeneratedContentTestTermTrait;
 
@@ -37,11 +41,13 @@ class GeneratedContentRemoveUntrackedTest extends GeneratedContentKernelTestBase
    */
   protected static $modules = [
     'comment',
+    'content_moderation',
     'field',
     'filter',
     'image',
     'taxonomy',
     'text',
+    'workflows',
   ];
 
   /**
@@ -77,6 +83,77 @@ class GeneratedContentRemoveUntrackedTest extends GeneratedContentKernelTestBase
     $this->assertSame([0], $this->getParentIds($child));
     $this->assertSame([0], $this->getParentIds($grandchild));
     $this->assertSame([(int) $other_parent->id()], $this->getParentIds($shared_child));
+  }
+
+  /**
+   * Tests that a kept child term gets no new revision when it is moderated.
+   */
+  public function testUntrackedModeratedChildTerm(): void {
+    $this->installEntitySchema('content_moderation_state');
+    $this->installConfig(['content_moderation']);
+    $this->addEntityTypeAndBundleToWorkflow($this->createEditorialWorkflow(), 'taxonomy_term', $this->vids[0]);
+
+    $parent = $this->createTerm();
+    $child = $this->createTerm([$parent]);
+    $child->set('moderation_state', 'published')->save();
+    $default_revision_id = $child->getRevisionId();
+    $child->set('moderation_state', 'draft')->save();
+    $draft_revision_id = $child->getRevisionId();
+    $this->assertNotSame($default_revision_id, $draft_revision_id);
+
+    $repository = GeneratedContentRepository::getInstance();
+    $repository->addEntities([$parent]);
+    $repository->removeAll();
+
+    $this->assertEntitiesDeleted('taxonomy_term', [$parent]);
+    $this->assertEntitiesExist('taxonomy_term', [$child]);
+    $this->assertSame([0], $this->getParentIds($child));
+
+    /** @var \Drupal\taxonomy\TermStorageInterface $storage */
+    $storage = $this->container->get('entity_type.manager')->getStorage('taxonomy_term');
+    $this->assertEquals($default_revision_id, Term::load($child->id())?->getRevisionId());
+    $this->assertEquals($draft_revision_id, $storage->getLatestRevisionId($child->id()));
+  }
+
+  /**
+   * Tests that a failure to keep untracked content stops the removal.
+   */
+  public function testFailedReassignment(): void {
+    [$user] = array_values($this->prepareUsers(1));
+    $node = $this->createNode((int) $user->id());
+
+    $repository = new class(
+      $this->container->get('messenger'),
+      $this->container->get('entity_type.manager'),
+      $this->container->get('logger.channel.generated_content'),
+      $this->container->get('database'),
+      $this->container,
+      $this->container->get('plugin.manager.generated_content'),
+      $this->container->get('generated_content.logger'),
+    ) extends GeneratedContentRepository {
+
+      /**
+       * {@inheritdoc}
+       */
+      protected function reassignOwner(EntityInterface $entity, array $user_ids): void {
+        throw new EntityStorageException('The node is not saved.');
+      }
+
+    };
+    $repository->addEntities([$user]);
+
+    try {
+      $repository->removeSingle(['entity_type' => 'user', 'bundle' => 'user']);
+      $this->fail('The failure reaches the caller.');
+    }
+    catch (EntityStorageException $exception) {
+      $this->assertSame('The node is not saved.', $exception->getMessage());
+    }
+
+    $this->assertEntitiesExist('user', [$user]);
+    $this->assertEntitiesExist('node', [$node]);
+    $this->assertFalse($repository->isEmpty());
+    $this->assertSame([], $this->container->get('messenger')->all());
   }
 
   /**
