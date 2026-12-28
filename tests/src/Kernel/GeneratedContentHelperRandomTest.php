@@ -450,12 +450,10 @@ class GeneratedContentHelperRandomTest extends GeneratedContentKernelTestBase {
   /**
    * Test randomDisperse() exercises both splice paths.
    *
-   * Implementation uses array_splice($scope, rand(0, count($scope)),
-   * 1, $filler) - when rand() returns count($scope) the splice
-   * appends; otherwise it replaces an element. Either path can
-   * overwrite a filler that an earlier iteration just placed, so we
-   * cannot assert that every filler survives in the final array.
-   * We assert size bounds and presence of at least one filler.
+   * A splice at offset count($scope) appends the filler, and a splice at any
+   * other offset replaces an element. A replaced element can be a filler from
+   * an earlier iteration, so the test asserts only the size bounds and the
+   * presence of at least 1 filler.
    */
   public function testRandomDisperse(): void {
     $helper = GeneratedContentHelper::getInstance();
@@ -473,8 +471,8 @@ class GeneratedContentHelperRandomTest extends GeneratedContentKernelTestBase {
   /**
    * Test randomDisperse() with a single filler always places it.
    *
-   * One iteration cannot overwrite itself, so the single filler is
-   * always present in the result.
+   * No later iteration can replace a single filler, so it is always present
+   * in the result.
    */
   public function testRandomDisperseSingleFiller(): void {
     $helper = GeneratedContentHelper::getInstance();

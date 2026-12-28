@@ -231,13 +231,13 @@ class GeneratedContentForm extends FormBase implements ContainerInjectionInterfa
   /**
    * Get link for specific entity_type and optional bundle.
    *
-   * Since each entity type declares routes for collection pages in own ways,
-   * this method tries to "guess" collection links from provided information.
+   * Entity types declare the routes of their collection pages in different
+   * ways, so the link is inferred from the entity type and bundle.
    *
    * @param string $entity_type
    *   Entity type.
    * @param string $bundle
-   *   Optional bundle. If provided - more "granular" link will be returned.
+   *   Optional bundle. If provided, the link is more specific.
    *
    * @return \Drupal\Core\GeneratedLink|string
    *   Link to the entity collection or originally passed value if there is no

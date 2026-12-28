@@ -26,7 +26,7 @@ function generated_content_entity_delete(EntityInterface $entity): void {
   }
   catch (\Exception $exception) {
     $logger = \Drupal::logger('generated_content');
-    $logger->log(LogLevel::ERROR, ERROR::DEFAULT_ERROR_MESSAGE, Error::decodeException($exception));
+    $logger->log(LogLevel::ERROR, Error::DEFAULT_ERROR_MESSAGE, Error::decodeException($exception));
   }
 }
 
@@ -46,7 +46,6 @@ function generated_content_config_ignore_settings_alter(array &$settings): void 
  * @phpstan-ignore-next-line
  */
 function generated_content_modules_installed($modules, $is_syncing): void {
-  // Generate content when modules that provide generator plugins are enabled.
   if (!getenv('GENERATED_CONTENT_CREATE') || $is_syncing) {
     return;
   }

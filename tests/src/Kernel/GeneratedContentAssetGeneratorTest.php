@@ -358,7 +358,7 @@ class GeneratedContentAssetGeneratorTest extends GeneratedContentKernelTestBase 
    * @param int $expected_height
    *   Height.
    * @param string $expected_mime_type
-   *   Mine type.
+   *   MIME type.
    *
    * @throws \Exception
    *
@@ -436,7 +436,7 @@ class GeneratedContentAssetGeneratorTest extends GeneratedContentKernelTestBase 
    * @param string $type
    *   Type.
    * @param string $expected_mime_type
-   *   Mine type.
+   *   MIME type.
    *
    * @throws \Exception
    *

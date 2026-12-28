@@ -62,11 +62,10 @@ class GeneratedContentBatchTest extends GeneratedContentKernelTestBase {
   /**
    * Tests createSingle() initialises sandbox/results when missing.
    *
-   * Repository::createSingle() requires a real plugin and will throw
-   * for our placeholder plugin id - the throw lands after the init
-   * block so the assertion below pins the init contract only. Full
-   * increment behaviour is tested via removeSingle(), which has no
-   * plugin dependency.
+   * Repository::createSingle() requires a real plugin and throws for the
+   * placeholder plugin ID after the counts are initialised, so only the
+   * initial values are asserted. The removeSingle() tests cover the increment,
+   * because removeSingle() has no plugin dependency.
    */
   public function testCreateSingleInitialisesContext(): void {
     $info = ['entity_type' => 'node', 'bundle' => 'page', '#plugin_id' => 'missing_plugin', '#tracking' => TRUE];

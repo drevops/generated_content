@@ -524,7 +524,7 @@ class GeneratedContentRepository implements ContainerInjectionInterface {
     }
     catch (\Exception $exception) {
       // @codeCoverageIgnoreStart
-      $this->loggerChannel->log(LogLevel::ERROR, ERROR::DEFAULT_ERROR_MESSAGE, Error::decodeException($exception));
+      $this->loggerChannel->log(LogLevel::ERROR, Error::DEFAULT_ERROR_MESSAGE, Error::decodeException($exception));
       // @codeCoverageIgnoreEnd
     }
   }
@@ -569,7 +569,7 @@ class GeneratedContentRepository implements ContainerInjectionInterface {
     }
     catch (\Exception $exception) {
       // @codeCoverageIgnoreStart
-      $this->loggerChannel->log(LogLevel::ERROR, ERROR::DEFAULT_ERROR_MESSAGE, Error::decodeException($exception));
+      $this->loggerChannel->log(LogLevel::ERROR, Error::DEFAULT_ERROR_MESSAGE, Error::decodeException($exception));
 
       return;
       // @codeCoverageIgnoreEnd
@@ -591,7 +591,7 @@ class GeneratedContentRepository implements ContainerInjectionInterface {
       }
       catch (\Exception $exception) {
         // @codeCoverageIgnoreStart
-        $this->loggerChannel->log(LogLevel::ERROR, ERROR::DEFAULT_ERROR_MESSAGE, Error::decodeException($exception));
+        $this->loggerChannel->log(LogLevel::ERROR, Error::DEFAULT_ERROR_MESSAGE, Error::decodeException($exception));
         // @codeCoverageIgnoreEnd
       }
     }

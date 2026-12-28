@@ -7,10 +7,10 @@ namespace Drupal\generated_content\Helpers;
 use Drupal\node\Entity\Node;
 
 /**
- * Handle all variation helpers in one place.
+ * Variation helpers.
  *
- * Variations allow to provide sets of data to be then passed to field converter
- * for bulk content creation.
+ * Variations are sets of data that are passed to a field converter to create
+ * content in bulk.
  *
  * @package Drupal\generated_content
  */
@@ -148,8 +148,8 @@ trait GeneratedContentVariationTrait {
    * @param int $variation_idx
    *   Variation index.
    * @param callable $postprocess_callback
-   *   Optional post-process callback. Used to additionally enhance created node
-   *   with field values.
+   *   Optional post-process callback. Used to set field values on the created
+   *   node.
    *
    * @return \Drupal\Core\Entity\EntityInterface|\Drupal\node\Entity\Node
    *   Created unsaved node object.

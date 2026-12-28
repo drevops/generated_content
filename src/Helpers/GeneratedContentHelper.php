@@ -139,10 +139,9 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
   /**
    * Add entities to the repository.
    *
-   * Useful to make entities available within the creation callback before
-   * they are returned to allow referencing within the same callback.
-   * For example, to create nodes and fill-in related nodes in the follow-up
-   * iterations.
+   * The entities are available within the creation callback before they are
+   * returned, so follow-up iterations of the callback can reference them. For
+   * example, a node can reference the related nodes created before it.
    *
    * @param mixed $entities
    *   Array of entities.
@@ -156,17 +155,18 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
    * Select a random generated user.
    *
    * @return \Drupal\user\UserInterface|null
-   *   The user objector NULL if no entities were found.
+   *   The user object or NULL if no entities were found.
    */
   public static function randomUser(): ?UserInterface {
     /** @var \Drupal\user\UserInterface[] $users */
     $users = static::randomEntities('user', 'user', 1);
     $user = reset($users);
+
     if ($user) {
       return $user;
     }
-    return NULL;
 
+    return NULL;
   }
 
   /**
@@ -292,7 +292,7 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
    *   The type of the node to return. If not provided - random type will be
    *   returned.
    * @param int|null $count
-   *   Optional count of Nodes. If FALSE, 20 Nodes will be returned.
+   *   Number of nodes to return. Defaults to 5. If NULL, all are returned.
    *
    * @return \Drupal\node\NodeInterface[]
    *   Array of node entities.
@@ -336,7 +336,7 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
    *   The type of the node to return. If not provided - random type will be
    *   returned.
    * @param int|null $count
-   *   Optional count of Nodes. If FALSE, 5 Nodes will be returned.
+   *   Number of nodes to return. Defaults to 5. If NULL, all are returned.
    *
    * @return \Drupal\node\NodeInterface[]
    *   Array of node entities.
@@ -425,7 +425,7 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
    *   The vocabulary of the term to return. If not provided - term from random
    *   vocabulary will be returned.
    * @param null|int $count
-   *   Optional count of Terms. If FALSE, 20 Terms will be returned.
+   *   Number of terms to return. Defaults to 5. If NULL, all are returned.
    *
    * @return \Drupal\taxonomy\TermInterface[]
    *   Array of term entities.
@@ -469,7 +469,7 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
    *   The vocabulary of the term to return. If not provided - term from random
    *   vocabulary will be returned.
    * @param null|int $count
-   *   Optional count of Terms. If FALSE, 5 Terms will be returned.
+   *   Number of terms to return. Defaults to 5. If NULL, all are returned.
    *
    * @return \Drupal\taxonomy\TermInterface[]
    *   Array of term entities.
@@ -500,6 +500,7 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
     /** @var \Drupal\taxonomy\TermInterface[] $terms */
     $terms = static::staticEntities('taxonomy_term', $vid, 1);
     $term = reset($terms);
+
     if ($term) {
       return $term;
     }
@@ -557,7 +558,8 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
    *   The type of the media to return. If not provided - random type will be
    *   returned.
    * @param int|null $count
-   *   Optional count of Medias. If FALSE, 20 Medias will be returned.
+   *   Number of media items to return. Defaults to 5. If NULL, all are
+   *   returned.
    *
    * @return \Drupal\media\MediaInterface[]
    *   Array of media entities.
@@ -601,7 +603,8 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
    *   The type of the media to return. If not provided - random type will be
    *   returned.
    * @param int|null $count
-   *   Optional count of Medias. If FALSE, 5 Medias will be returned.
+   *   Number of media items to return. Defaults to 5. If NULL, all are
+   *   returned.
    *
    * @return \Drupal\media\MediaInterface[]
    *   Array of media entities.
@@ -691,7 +694,7 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
    *   The extension of the file to return. If not provided - a file with a
    *   random available extension will be returned.
    * @param int|null $count
-   *   Optional count of Files. If FALSE, 20 Files will be returned.
+   *   Number of files to return. Defaults to 5. If NULL, all are returned.
    *
    * @return \Drupal\file\FileInterface[]
    *   Array of file entities.
@@ -734,7 +737,7 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
    *   The extension of the file to return. If not provided - a file with a
    *   random available extension will be returned.
    * @param int|null $count
-   *   Optional count of Files. If FALSE, 5 Files will be returned.
+   *   Number of files to return. Defaults to 5. If NULL, all are returned.
    *
    * @return \Drupal\file\FileInterface[]
    *   Array of file entities.
@@ -1146,7 +1149,6 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
         $leaf['link'] = ['uri' => $leaf['link']];
       }
 
-      // Try to convert scalar link to \Drupal Url object.
       if (is_string($leaf['link']['uri'])) {
         $leaf['link']['uri'] = Url::fromUserInput($leaf['link']['uri'])->toUriString();
       }
@@ -1186,7 +1188,7 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
   }
 
   /**
-   * Get allowed values from  field.
+   * Get allowed values from the field.
    *
    * @param string $entity_type
    *   Entity type.
@@ -1328,7 +1330,7 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
    *   Entity bundle. If none provided - all entities of this type will be
    *   returned.
    * @param int|null $count
-   *   Number of entities to return. If NULL- all entities will be
+   *   Number of entities to return. If NULL - all entities will be
    *   returned with previously used offsets.
    *
    * @return \Drupal\Core\Entity\EntityInterface[]
@@ -1364,7 +1366,6 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
    * @throws \Exception
    */
   protected static function filterStaticItems(array $items, string $type, ?string $subtype = NULL, ?int $count = NULL): array {
-    // Merge all items if subtype was not provided.
     if ($items !== [] && !$subtype) {
       $items_all = [];
       $items_merged = 0;
