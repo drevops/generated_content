@@ -195,6 +195,8 @@ Modules that depend on Generated Content, such as the example modules, stay in t
 $settings['config_exclude_modules'] = ['generated_content', 'my_module'];
 ```
 
+The export then also leaves out the configuration that depends on these modules.
+
 ## Additional requirements
 
 None.
