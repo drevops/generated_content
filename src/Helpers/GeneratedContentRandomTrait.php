@@ -198,6 +198,8 @@ trait GeneratedContentRandomTrait {
   /**
    * Generate a random date with or without time.
    *
+   * The start can be later than the finish.
+   *
    * @param string $start
    *   (optional) Start offset in format suitable for strtotime().
    *   Defaults to "now".
@@ -222,8 +224,7 @@ trait GeneratedContentRandomTrait {
       throw new \Exception('Finish value is not valid.');
     }
 
-    $start = min($start, $finish);
-    $finish = max($start, $finish);
+    [$start, $finish] = [min($start, $finish), max($start, $finish)];
 
     $format = 'Y-m-d';
     if ($with_time) {
@@ -237,6 +238,9 @@ trait GeneratedContentRandomTrait {
 
   /**
    * Generate a random date range.
+   *
+   * The start can be later than the finish. When both are the same, the range
+   * starts and ends on that date.
    *
    * @param string $start
    *   Start offset in format suitable for strtotime().
@@ -262,8 +266,13 @@ trait GeneratedContentRandomTrait {
       throw new \Exception('Finish value is not valid.');
     }
 
-    $start = min($start, $finish);
-    $finish = max($start, $finish);
+    if ($start === $finish) {
+      $date = date($format, $start);
+
+      return ['value' => $date, 'end_value' => $date];
+    }
+
+    [$start, $finish] = [min($start, $finish), max($start, $finish)];
 
     $start = random_int($start, $finish - 1);
     $finish = random_int($start + 1, $finish);

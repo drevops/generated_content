@@ -42,8 +42,8 @@ A singular pick returns `NULL` when it finds nothing, and a plural pick returns 
 | `randomUuid()` | A UUID |
 | `randomBool(int $skew)` | `TRUE` or `FALSE`, evenly split by default |
 | `randomTimestamp(string $from, string $to)` | A Unix timestamp between 2 relative dates, such as `-1 year` and `now` |
-| `randomDate(string $start, string $finish, bool $with_time)` | A `Y-m-d` date, or `Y-m-d\TH:i:00` with time |
-| `randomDateRange(string $start, string $finish, string $format)` | An array with `value` and `end_value` |
+| `randomDate(string $start, string $finish, bool $with_time)` | A `Y-m-d` date between 2 dates given in any order, or `Y-m-d\TH:i:00` with time |
+| `randomDateRange(string $start, string $finish, string $format)` | An array with `value` and `end_value`, a range between 2 dates given in any order. For equal dates, both values are that date |
 | `randomArrayItem(array $haystack)` | 1 random item, or `FALSE` when the array is empty |
 | `randomArrayItems(array $haystack, int $count)` | Random items |
 | `randomDisperse(array $scope, array $fillers)` | All items of `$scope` in their original order, with each filler inserted at a random position. An array filler stays 1 item |
