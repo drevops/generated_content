@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\generated_content\Kernel;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\Attributes\Group;
 use Drupal\generated_content\Helpers\GeneratedContentHelper;
@@ -448,48 +449,62 @@ class GeneratedContentHelperRandomTest extends GeneratedContentKernelTestBase {
   }
 
   /**
-   * Test randomDisperse() exercises both splice paths.
+   * Test randomDisperse() keeps every scope item and every filler.
    *
-   * A splice at offset count($scope) appends the filler, and a splice at any
-   * other offset replaces an element. A replaced element can be a filler from
-   * an earlier iteration, so the test asserts only the size bounds and the
-   * presence of at least 1 filler.
+   * @param array<mixed> $scope
+   *   Scope.
+   * @param array<mixed> $fillers
+   *   Fillers. None of them is identical to a scope item.
    */
-  public function testRandomDisperse(): void {
+  #[DataProvider('dataProviderRandomDisperse')]
+  public function testRandomDisperse(array $scope, array $fillers): void {
     $helper = GeneratedContentHelper::getInstance();
 
-    $scope = ['a', 'b', 'c', 'd'];
-    $fillers = ['X', 'Y'];
+    // The assertions hold for every draw. The repeats cover the positions.
+    for ($i = 0; $i < 100; $i++) {
+      $result = $helper::randomDisperse($scope, $fillers);
 
-    $result = $helper::randomDisperse($scope, $fillers);
+      $this->assertCount(count($scope) + count($fillers), $result);
+      $this->assertSame($scope, array_values(array_filter($result, static fn(mixed $item): bool => !in_array($item, $fillers, TRUE))));
 
-    $this->assertGreaterThanOrEqual(count($scope), count($result));
-    $this->assertLessThanOrEqual(count($scope) + count($fillers), count($result));
-    $this->assertNotEmpty(array_intersect($fillers, $result));
+      foreach ($fillers as $filler) {
+        $this->assertCount(1, array_keys($result, $filler, TRUE));
+      }
+    }
   }
 
   /**
-   * Test randomDisperse() with a single filler always places it.
+   * Data provider for testRandomDisperse().
    *
-   * No later iteration can replace a single filler, so it is always present
-   * in the result.
+   * @return array<string, array{array<mixed>, array<mixed>}>
+   *   Scope and fillers.
    */
-  public function testRandomDisperseSingleFiller(): void {
-    $helper = GeneratedContentHelper::getInstance();
-
-    $result = $helper::randomDisperse(['a', 'b', 'c'], ['Z']);
-
-    $this->assertContains('Z', $result);
+  public static function dataProviderRandomDisperse(): array {
+    return [
+      'no fillers' => [['a', 'b', 'c'], []],
+      'single filler' => [['a', 'b', 'c'], ['Z']],
+      'several fillers' => [['a', 'b', 'c', 'd'], ['X', 'Y']],
+      'more fillers than scope items' => [['a'], ['W', 'X', 'Y', 'Z']],
+      'empty scope' => [[], ['X', 'Y']],
+      'array fillers' => [['a', ['b', 'c']], [['X', 'Y'], ['key' => 'Z'], []]],
+      'NULL and object fillers' => [['a', 'b'], [NULL, (object) ['x' => 1, 'y' => 2]]],
+    ];
   }
 
   /**
-   * Test randomDisperse() with empty fillers leaves the scope unchanged.
+   * Test randomDisperse() can insert a filler at every position.
    */
-  public function testRandomDisperseEmptyFillers(): void {
+  public function testRandomDispersePositions(): void {
     $helper = GeneratedContentHelper::getInstance();
 
-    $scope = ['a', 'b', 'c'];
-    $this->assertSame($scope, $helper::randomDisperse($scope, []));
+    // The chance that 300 fair draws miss any of 4 positions is below 1 in
+    // 1,000,000,000,000.
+    $results = [];
+    for ($i = 0; $i < 300; $i++) {
+      $results[] = implode('', $helper::randomDisperse(['a', 'b', 'c'], ['Z']));
+    }
+
+    $this->assertEqualsCanonicalizing(['Zabc', 'aZbc', 'abZc', 'abcZ'], array_values(array_unique($results)));
   }
 
   /**

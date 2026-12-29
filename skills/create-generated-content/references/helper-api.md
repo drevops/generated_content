@@ -46,7 +46,7 @@ A singular pick returns `NULL` when it finds nothing, and a plural pick returns 
 | `randomDateRange(string $start, string $finish, string $format)` | An array with `value` and `end_value` |
 | `randomArrayItem(array $haystack)` | 1 random item, or `FALSE` when the array is empty |
 | `randomArrayItems(array $haystack, int $count)` | Random items |
-| `randomDisperse(array $scope, array $fillers)` | `$scope` with each filler replacing the item at a random position, or added at the end. The items of an array filler are added 1 by 1, so wrap an array in another array to keep it whole |
+| `randomDisperse(array $scope, array $fillers)` | All items of `$scope` in their original order, with each filler inserted at a random position. An array filler stays 1 item |
 
 ## Static values
 

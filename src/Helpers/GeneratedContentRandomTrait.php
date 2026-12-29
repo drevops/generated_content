@@ -283,11 +283,14 @@ trait GeneratedContentRandomTrait {
    *   Fillers.
    *
    * @return array<mixed>
-   *   Scope after filter.
+   *   All scope items in their original order, with each filler inserted at a
+   *   random position as 1 item.
    */
   public static function randomDisperse(array $scope, array $fillers): array {
     foreach ($fillers as $filler) {
-      array_splice($scope, random_int(0, count($scope)), 1, $filler);
+      // The array_splice() function casts the replacement to an array, so a
+      // filler that is not wrapped can be split into several items.
+      array_splice($scope, random_int(0, count($scope)), 0, [$filler]);
     }
 
     return $scope;
