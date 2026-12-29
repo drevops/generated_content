@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
- * Example test case class.
+ * Tests content generation, regeneration and deletion in the admin form.
  *
  * @group generated_content
  */

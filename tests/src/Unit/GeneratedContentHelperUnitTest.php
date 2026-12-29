@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * Example test case class.
+ * Tests arraySliceCircular() in GeneratedContentHelper class.
  *
  * @group generated_content
  */
