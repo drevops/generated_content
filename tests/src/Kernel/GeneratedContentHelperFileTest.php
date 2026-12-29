@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\generated_content\Kernel;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\Attributes\Group;
+use Drupal\file\FileInterface;
 use Drupal\generated_content\GeneratedContentRepository;
 use Drupal\generated_content\Helpers\GeneratedContentHelper;
 use Drupal\Tests\generated_content\Traits\GeneratedContentTestFileTrait;
@@ -180,6 +182,55 @@ class GeneratedContentHelperFileTest extends GeneratedContentKernelTestBase {
     $this->assertCount(0, array_intersect($this->replaceEntitiesWithIds($actual_files), $this->replaceEntitiesWithIds($files1)));
     $actual_files = $helper::randomRealFiles($this->fileExtensions[1], 20);
     $this->assertCount(3, array_intersect($this->replaceEntitiesWithIds($actual_files), $this->replaceEntitiesWithIds($files2)));
+  }
+
+  /**
+   * Tests that real files are picked at random from all matching files.
+   */
+  #[DataProvider('dataProviderRandomRealFilesPicksAnyMatch')]
+  public function testRandomRealFilesPicksAnyMatch(?string $extension, int $expected_total): void {
+    $helper = GeneratedContentHelper::getInstance();
+
+    $files = array_merge($this->prepareFiles(5, 'png'), $this->prepareFiles(5, 'jpg'));
+    $matching_files = array_filter($files, fn(FileInterface $file): bool => is_null($extension) || str_ends_with((string) $file->getFilename(), '.' . $extension));
+    $expected_ids = array_values($this->replaceEntitiesWithIds($matching_files));
+    $this->assertCount($expected_total, $expected_ids);
+
+    // The chance that 300 fair draws of 1 file miss any of 10 files is below
+    // 1 in 1,000,000,000,000.
+    $single_ids = [];
+    $multiple_ids = [];
+    for ($i = 0; $i < 300; $i++) {
+      $single_ids[] = $helper::randomRealFile($extension)?->id();
+
+      $picked_files = $helper::randomRealFiles($extension, 2);
+      $this->assertSame([0, 1], array_keys($picked_files));
+      $picked_ids = $this->replaceEntitiesWithIds($picked_files);
+      $this->assertCount(2, array_unique($picked_ids));
+      $multiple_ids = array_merge($multiple_ids, $picked_ids);
+    }
+
+    $this->assertEqualsCanonicalizing($expected_ids, array_values(array_unique($single_ids)));
+    $this->assertEqualsCanonicalizing($expected_ids, array_values(array_unique($multiple_ids)));
+
+    $this->assertEqualsCanonicalizing($expected_ids, array_values($this->replaceEntitiesWithIds($helper::randomRealFiles($extension, NULL))));
+    $this->assertEqualsCanonicalizing($expected_ids, array_values($this->replaceEntitiesWithIds($helper::randomRealFiles($extension, 20))));
+    $this->assertSame([], $helper::randomRealFiles($extension, 0));
+    $this->assertSame([], $helper::randomRealFiles($extension, -1));
+  }
+
+  /**
+   * Data provider for testRandomRealFilesPicksAnyMatch().
+   *
+   * @return array<string, array{string|null, int}>
+   *   Extension and the number of matching files.
+   */
+  public static function dataProviderRandomRealFilesPicksAnyMatch(): array {
+    return [
+      'any extension' => [NULL, 10],
+      'first extension' => ['png', 5],
+      'last extension' => ['jpg', 5],
+    ];
   }
 
   /**

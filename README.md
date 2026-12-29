@@ -169,7 +169,7 @@ To alter plugin definitions at runtime, implement `hook_generated_content_plugin
 1. Random and static text, such as sentences, names, paragraphs and rich text. Dates, email addresses and URLs are random only.
 2. Random and static files of different types, generated on the fly or copied from bundled assets. When a managed file already exists at the destination, the helper returns that file. **Delete** and **Regenerate** keep it unless it's already tracked.
 3. Random and static picks from the generated users, nodes, terms, media items and files.
-4. Picks from existing entities that the module didn't generate. These picks are random, except for files, where the helper returns the first ones it finds.
+4. Picks from existing entities that the module didn't generate. These picks are random.
 5. Random and static picks from the allowed values of a list field.
 6. Taxonomy term trees and menu link trees built from nested arrays.
 7. Token replacement in strings.
