@@ -54,6 +54,7 @@ class GeneratedContentForm extends FormBase implements ContainerInjectionInterfa
    */
   public function buildForm(array $form, FormStateInterface $form_state): array {
     $info = $this->repository->getInfo();
+    $has_labels = array_filter(array_column($info, '#label'), static fn($label): bool => (string) $label !== '') !== [];
 
     $form['table'] = [
       '#type' => 'table',
@@ -61,6 +62,7 @@ class GeneratedContentForm extends FormBase implements ContainerInjectionInterfa
       '#header' => [
         $this->t('Entity'),
         $this->t('Bundle'),
+        ...($has_labels ? [$this->t('Label')] : []),
         $this->t('Weight'),
         $this->t('Tracking'),
         $this->t('Module'),
@@ -77,6 +79,7 @@ class GeneratedContentForm extends FormBase implements ContainerInjectionInterfa
       $form['table'][$key] = [
         'entity_type' => ['#markup' => $this->entityInfoToLink($item['entity_type'])],
         'bundle' => ['#markup' => $this->entityInfoToLink($item['entity_type'], $item['bundle'])],
+        ...($has_labels ? ['label' => ['#plain_text' => (string) ($item['#label'] ?? '')]] : []),
         'weight' => ['#markup' => (string) $item['#weight']],
         'tracking' => ['#markup' => $item['#tracking'] ? $this->t('Enabled') : $this->t('Disabled')],
         'module' => ['#markup' => $item['#module']],

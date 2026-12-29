@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Drupal\Core\Form\FormState;
 use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Render\Element;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\generated_content\Form\GeneratedContentForm;
 use Drupal\generated_content\GeneratedContentRepository;
 
@@ -170,6 +171,74 @@ class GeneratedContentFormTest extends GeneratedContentKernelTestBase {
     $this->assertSame('formnovalidate', $built['delete']['#attributes']['formnovalidate']);
     $this->assertArrayNotHasKey('#limit_validation_errors', $built['generate']);
     $this->assertArrayNotHasKey('#limit_validation_errors', $built['regenerate']);
+  }
+
+  /**
+   * Tests buildForm() adds a Label column only when a generator has a label.
+   *
+   * @param array<string, mixed> $tags_info
+   *   Info values to add to the tags generator.
+   * @param array<string, mixed> $user_info
+   *   Info values to add to the user generator.
+   * @param string[]|null $expected
+   *   Expected HTML of the label cells of both rows, or NULL when the table has
+   *   no Label column.
+   *
+   * @dataProvider dataProviderBuildFormLabel
+   */
+  #[DataProvider('dataProviderBuildFormLabel')]
+  public function testBuildFormLabel(array $tags_info, array $user_info, ?array $expected): void {
+    $repository = $this->createStub(GeneratedContentRepository::class);
+    $repository->method('getInfo')->willReturn([
+      'taxonomy_term__tags' => $tags_info + self::infoItem('taxonomy_term', 'tags', TRUE),
+      'user__user' => $user_info + self::infoItem('user', 'user', FALSE),
+    ]);
+    $repository->method('getEntities')->willReturn([]);
+
+    $form = new GeneratedContentForm($repository);
+    $form->setStringTranslation($this->container->get('string_translation'));
+
+    $built = $form->buildForm([], new FormState());
+
+    $header = ['Entity', 'Bundle', 'Weight', 'Tracking', 'Module', 'Total', 'Created count'];
+    $columns = ['entity_type', 'bundle', 'weight', 'tracking', 'module', 'total', 'count'];
+    if ($expected !== NULL) {
+      array_splice($header, 2, 0, ['Label']);
+      array_splice($columns, 2, 0, ['label']);
+    }
+
+    $this->assertSame($header, array_map(strval(...), $built['table']['#header']));
+    $this->assertSame(['taxonomy_term__tags', 'user__user'], Element::children($built['table']));
+
+    foreach (Element::children($built['table']) as $index => $key) {
+      $this->assertSame($columns, Element::children($built['table'][$key]));
+
+      if ($expected !== NULL) {
+        $this->assertSame($expected[$index], (string) $this->container->get('renderer')->renderInIsolation($built['table'][$key]['label']));
+      }
+    }
+  }
+
+  /**
+   * Data provider for testBuildFormLabel().
+   *
+   * @return array<string, array<mixed>>
+   *   Provider data.
+   */
+  public static function dataProviderBuildFormLabel(): array {
+    return [
+      'info without the label key' => [[], [], NULL],
+      'null labels' => [['#label' => NULL], ['#label' => NULL], NULL],
+      'empty labels' => [['#label' => ''], ['#label' => ''], NULL],
+      'translatable label beside info without the label key' => [['#label' => new TranslatableMarkup('Demo tags')], [], ['Demo tags', '']],
+      'string label beside a null label' => [['#label' => NULL], ['#label' => 'Demo users'], ['', 'Demo users']],
+      'label that is a zero' => [['#label' => '0'], [], ['0', '']],
+      'labels with HTML' => [
+        ['#label' => '<script>alert(1)</script> & <em>tags</em>'],
+        ['#label' => new TranslatableMarkup('<em>Demo</em> users')],
+        ['&lt;script&gt;alert(1)&lt;/script&gt; &amp; &lt;em&gt;tags&lt;/em&gt;', '&lt;em&gt;Demo&lt;/em&gt; users'],
+      ],
+    ];
   }
 
   /**
