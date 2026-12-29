@@ -198,6 +198,18 @@ class GeneratedContentHelperRandomTest extends GeneratedContentKernelTestBase {
   }
 
   /**
+   * Test that randomRichText() adds the prefix to the first heading only.
+   */
+  public function testRandomRichTextPrefix(): void {
+    $helper = GeneratedContentHelper::getInstance();
+
+    $content = $helper::randomRichText(5, 5, 'custom_prefix');
+    $this->assertSame(3, substr_count($content, '<h'));
+    $this->assertStringStartsWith('<h2>custom_prefix', $content);
+    $this->assertSame(1, substr_count($content, 'custom_prefix'));
+  }
+
+  /**
    * Test randomEmail().
    */
   public function testRandomEmail(): void {

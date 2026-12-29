@@ -102,7 +102,7 @@ trait GeneratedContentRandomTrait {
     $paragraph_count = mt_rand($min_paragraph_count, $max_paragraph_count);
     for ($i = 1; $i <= $paragraph_count; $i++) {
       if ($i % 2 !== 0) {
-        $paragraphs[] = static::randomHtmlHeading(5, 10, $i === 1 ? 2 : random_int(2, 4), $prefix);
+        $paragraphs[] = static::randomHtmlHeading(5, 10, $i === 1 ? 2 : random_int(2, 4), $i === 1 ? $prefix : '');
       }
       $paragraphs[] = static::randomHtmlParagraph();
     }
