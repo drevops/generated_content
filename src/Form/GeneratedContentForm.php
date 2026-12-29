@@ -62,7 +62,7 @@ class GeneratedContentForm extends FormBase implements ContainerInjectionInterfa
       '#header' => [
         $this->t('Entity'),
         $this->t('Bundle'),
-        ...($has_labels ? [$this->t('Label')] : []),
+        ...($has_labels ? [$this->t('Generator')] : []),
         $this->t('Weight'),
         $this->t('Tracking'),
         $this->t('Module'),

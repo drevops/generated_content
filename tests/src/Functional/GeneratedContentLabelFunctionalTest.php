@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
- * Tests the 'Label' column of the admin form.
+ * Tests the 'Generator' column of the admin form.
  *
  * @group generated_content
  */
@@ -27,14 +27,14 @@ class GeneratedContentLabelFunctionalTest extends GeneratedContentFunctionalTest
   /**
    * Tests that labels show as text and that the row controls keep working.
    */
-  public function testLabelColumn(): void {
+  public function testGeneratorColumn(): void {
     $admin = $this->createUser([], NULL, TRUE);
 
     $this->drupalLogin($admin);
 
     $this->drupalGet('/admin/config/development/generated-content');
 
-    $this->assertSession()->elementTextEquals('xpath', '//table/thead/tr/th[4]', 'Label');
+    $this->assertSession()->elementTextEquals('xpath', '//table/thead/tr/th[4]', 'Generator');
     $this->assertRow(1, ['taxonomy_term', 'tags', 'Demo tags', '1', 'Enabled', 'generated_content_label_test', NULL, '0']);
     $this->assertRow(2, ['user', 'user', '<em>Altered</em> label', '2', 'Enabled', 'generated_content_label_test', '', '0']);
     $this->assertRow(3, ['node', 'page', '', '3', 'Enabled', 'generated_content_label_test', '', '0']);

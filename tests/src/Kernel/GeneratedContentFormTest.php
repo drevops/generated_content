@@ -174,7 +174,7 @@ class GeneratedContentFormTest extends GeneratedContentKernelTestBase {
   }
 
   /**
-   * Tests buildForm() adds a Label column only when a generator has a label.
+   * Tests buildForm() adds the Generator column only when a label is set.
    *
    * @param array<string, mixed> $tags_info
    *   Info values to add to the tags generator.
@@ -182,7 +182,7 @@ class GeneratedContentFormTest extends GeneratedContentKernelTestBase {
    *   Info values to add to the user generator.
    * @param string[]|null $expected
    *   Expected HTML of the label cells of both rows, or NULL when the table has
-   *   no Label column.
+   *   no Generator column.
    *
    * @dataProvider dataProviderBuildFormLabel
    */
@@ -203,7 +203,7 @@ class GeneratedContentFormTest extends GeneratedContentKernelTestBase {
     $header = ['Entity', 'Bundle', 'Weight', 'Tracking', 'Module', 'Total', 'Created count'];
     $columns = ['entity_type', 'bundle', 'weight', 'tracking', 'module', 'total', 'count'];
     if ($expected !== NULL) {
-      array_splice($header, 2, 0, ['Label']);
+      array_splice($header, 2, 0, ['Generator']);
       array_splice($columns, 2, 0, ['label']);
     }
 
