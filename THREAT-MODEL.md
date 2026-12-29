@@ -51,7 +51,7 @@ Sites enable it in development, staging and visual-regression environments, not 
 - input: selected `table` row keys, `totals[<entity_type>__<bundle>]` values and the triggering button name
 - invariants:
   - I1 The route `/admin/config/development/generated-content` requires `generate content`, and the permission is `restrict access: TRUE`. Enforced: `generated_content.routing.yml` `_permission`, `generated_content.permissions.yml`.
-  - I2 Submitted rows act only on generators returned by `GeneratedContentRepository::getInfo()`; a posted key that names no registered generator is ignored. Enforced: `src/Form/GeneratedContentForm.php` `collectSelectedInfo()`.
+  - I2 Submitted rows act only on generators returned by `GeneratedContentRepository::getInfo()`; a posted key that names no registered generator is ignored. When every selected row names an unregistered generator, no operation starts and the form shows a warning. An empty selection applies the button to all registered generators. Enforced: `src/Form/GeneratedContentForm.php` `collectSelectedInfo()`, `submitForm()`.
   - I3 A submitted total reaches a generator only when the generator declares `configurable_total`, and Generate and Regenerate reject a value that is not a whole number of 1 or more. Enforced: `src/Form/GeneratedContentForm.php` `validateForm()`, `collectSelectedInfo()`.
   - I4 Only the `generate`, `delete` and `regenerate` buttons start an operation. Enforced: `src/Form/GeneratedContentForm.php` `submitForm()`.
   - I5 Batch operations name only the fixed callbacks `GeneratedContentBatch::createSingle`, `removeSingle` and `finished`. Enforced: `src/GeneratedContentBatch.php` `set()`.
