@@ -389,6 +389,53 @@ class GeneratedContentHelperRandomTest extends GeneratedContentKernelTestBase {
   }
 
   /**
+   * Test randomDate() returns every date between the 2 given ones.
+   *
+   * @param string $start
+   *   Start date.
+   * @param string $finish
+   *   Finish date.
+   * @param bool $with_time
+   *   Whether to include time.
+   * @param array<string> $expected
+   *   All dates that the method can return.
+   */
+  #[DataProvider('dataProviderRandomDateOrder')]
+  public function testRandomDateOrder(string $start, string $finish, bool $with_time, array $expected): void {
+    $helper = GeneratedContentHelper::getInstance();
+
+    // The expected dates of a case are equally likely, and there are at most 3
+    // of them. The chance that 100 fair draws miss any is below 1 in
+    // 1,000,000,000,000.
+    $results = [];
+    for ($i = 0; $i < 100; $i++) {
+      $results[] = $helper::randomDate($start, $finish, $with_time);
+    }
+
+    $this->assertEqualsCanonicalizing($expected, array_values(array_unique($results)));
+  }
+
+  /**
+   * Data provider for testRandomDateOrder().
+   *
+   * @return array<string, array{string, string, bool, array<string>}>
+   *   Start date, finish date, whether to include time, and expected dates.
+   */
+  public static function dataProviderRandomDateOrder(): array {
+    $days = ['2020-01-01', '2020-01-02', '2020-01-03'];
+    $minutes = ['2020-01-01T10:00:00', '2020-01-01T10:01:00'];
+
+    return [
+      'dates in order' => ['2020-01-01 00:00:00', '2020-01-03 23:59:59', FALSE, $days],
+      'reversed dates' => ['2020-01-03 23:59:59', '2020-01-01 00:00:00', FALSE, $days],
+      'equal dates' => ['2020-01-01', '2020-01-01', FALSE, ['2020-01-01']],
+      'dates 1 second apart with time' => ['2020-01-01 10:00:59', '2020-01-01 10:01:00', TRUE, $minutes],
+      'reversed dates 1 second apart with time' => ['2020-01-01 10:01:00', '2020-01-01 10:00:59', TRUE, $minutes],
+      'equal dates with time' => ['2020-01-01 10:01:00', '2020-01-01 10:01:00', TRUE, ['2020-01-01T10:01:00']],
+    ];
+  }
+
+  /**
    * Test randomDate() rejects invalid "start".
    */
   public function testRandomDateInvalidStart(): void {
@@ -424,6 +471,50 @@ class GeneratedContentHelperRandomTest extends GeneratedContentKernelTestBase {
     $custom = $helper::randomDateRange('2020-01-01', '2020-12-31', 'Y');
     $this->assertSame('2020', $custom['value']);
     $this->assertSame('2020', $custom['end_value']);
+  }
+
+  /**
+   * Test randomDateRange() returns every range between the 2 given dates.
+   *
+   * @param string $start
+   *   Start date.
+   * @param string $finish
+   *   Finish date.
+   * @param array<string> $expected
+   *   All ranges that the method can return, as "value - end_value".
+   */
+  #[DataProvider('dataProviderRandomDateRangeOrder')]
+  public function testRandomDateRangeOrder(string $start, string $finish, array $expected): void {
+    $helper = GeneratedContentHelper::getInstance();
+
+    // Each expected range of a case has a chance of at least 1 in 4, and there
+    // are at most 3 of them. The chance that 200 draws miss any is below 1 in
+    // 1,000,000,000,000.
+    $results = [];
+    for ($i = 0; $i < 200; $i++) {
+      $range = $helper::randomDateRange($start, $finish, 'H:i:s');
+      $results[] = $range['value'] . ' - ' . $range['end_value'];
+    }
+
+    $this->assertEqualsCanonicalizing($expected, array_values(array_unique($results)));
+  }
+
+  /**
+   * Data provider for testRandomDateRangeOrder().
+   *
+   * @return array<string, array{string, string, array<string>}>
+   *   Start date, finish date and expected ranges.
+   */
+  public static function dataProviderRandomDateRangeOrder(): array {
+    $ranges = ['10:00:00 - 10:00:01', '10:00:00 - 10:00:02', '10:00:01 - 10:00:02'];
+
+    return [
+      'dates in order' => ['2020-01-01 10:00:00', '2020-01-01 10:00:02', $ranges],
+      'reversed dates' => ['2020-01-01 10:00:02', '2020-01-01 10:00:00', $ranges],
+      'dates 1 second apart' => ['2020-01-01 10:00:00', '2020-01-01 10:00:01', ['10:00:00 - 10:00:01']],
+      'reversed dates 1 second apart' => ['2020-01-01 10:00:01', '2020-01-01 10:00:00', ['10:00:00 - 10:00:01']],
+      'equal dates' => ['2020-01-01 10:00:00', '2020-01-01 10:00:00', ['10:00:00 - 10:00:00']],
+    ];
   }
 
   /**
