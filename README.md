@@ -189,6 +189,14 @@ Static content stays the same between deployments, so every page and its alias s
 
 `drush config:export` and the full export archive leave `generated_content` out of the module list in `core.extension`. The module removes the entry on core's configuration export event, so it needs no other module. The single-item export form reads the active configuration, so it still lists the module. When the [Config Ignore](https://www.drupal.org/project/config_ignore) module is installed, it ignores the same entry.
 
+Modules that depend on Generated Content, such as the example modules, stay in the exported module list. A configuration import can then stop with a dependency error. To leave out these modules too, list them with `generated_content` in `settings.php` before you export:
+
+```php
+$settings['config_exclude_modules'] = ['generated_content', 'my_module'];
+```
+
+The export then also leaves out the configuration that depends on these modules.
+
 ## Additional requirements
 
 None.

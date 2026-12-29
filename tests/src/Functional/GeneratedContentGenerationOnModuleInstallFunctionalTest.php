@@ -108,6 +108,35 @@ class GeneratedContentGenerationOnModuleInstallFunctionalTest extends GeneratedC
         [0, 70, 10, 10, 10, 3, 10],
       ],
 
+      // All from the examples, which install the main module.
+      [
+        [
+          [
+            'generated_content_example1',
+            'generated_content_example2',
+          ],
+        ],
+        [
+          'GENERATED_CONTENT_CREATE=1',
+        ],
+        [0, 70, 10, 10, 10, 3, 10],
+      ],
+
+      // All from all installed modules, listed in the reverse order.
+      [
+        [
+          [
+            'generated_content_example2',
+            'generated_content_example1',
+            'generated_content',
+          ],
+        ],
+        [
+          'GENERATED_CONTENT_CREATE=1',
+        ],
+        [0, 70, 10, 10, 10, 3, 10],
+      ],
+
       // All from only installed modules.
       [
         [
