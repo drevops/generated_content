@@ -152,7 +152,7 @@ trait GeneratedContentStaticTrait {
    * @param int $paragraphs
    *   The number of paragraphs to create. Defaults to 1.
    * @param string $delimiter
-   *   Optional delimiter index. Defaults to "\n\n".
+   *   Optional delimiter. Defaults to "\n\n".
    *
    * @return string
    *   Paragraphs as a static content string.

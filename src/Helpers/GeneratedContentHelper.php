@@ -330,7 +330,7 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
   }
 
   /**
-   * Select random nodes.
+   * Select random real nodes.
    *
    * @param string|null $bundle
    *   The type of the node to return. If not provided - random type will be
@@ -355,8 +355,8 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
    * Select a static node.
    *
    * @param string|null $bundle
-   *   The type of the node to return. If not provided - random type will be
-   *   returned.
+   *   The type of the node to return. If not provided - nodes of all types are
+   *   used, in a fixed order.
    *
    * @return \Drupal\node\NodeInterface|null
    *   The node object or NULL if no entities were found.
@@ -379,8 +379,8 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
    * Select static nodes.
    *
    * @param string|null $bundle
-   *   The type of the node to return. If not provided - random type will be
-   *   returned.
+   *   The type of the node to return. If not provided - nodes of all types are
+   *   used, in a fixed order.
    * @param int|null $count
    *   Number of nodes to return. If none provided - all nodes will be returned.
    *
@@ -463,7 +463,7 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
   }
 
   /**
-   * Select random terms.
+   * Select random real terms.
    *
    * @param string|null $vid
    *   The vocabulary of the term to return. If not provided - term from random
@@ -488,8 +488,8 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
    * Select a static term.
    *
    * @param string|null $vid
-   *   The vocabulary of the term to return. If not provided - term from random
-   *   vocabulary will be returned.
+   *   The vocabulary of the term to return. If not provided - terms from all
+   *   vocabularies are used, in a fixed order.
    *
    * @return \Drupal\taxonomy\TermInterface|null
    *   The term object or NULL if no entities were found.
@@ -512,8 +512,8 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
    * Select static terms.
    *
    * @param string|null $vid
-   *   The vocabulary of the term to return. If not provided - term from random
-   *   vocabulary will be returned.
+   *   The vocabulary of the term to return. If not provided - terms from all
+   *   vocabularies are used, in a fixed order.
    * @param int|null $count
    *   Number of terms to return. If none provided - all terms will be returned.
    *
@@ -623,8 +623,8 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
    * Select a static media item.
    *
    * @param string|null $bundle
-   *   The type of the media to return. If not provided - random type will be
-   *   returned.
+   *   The type of the media to return. If not provided - media items of all
+   *   types are used, in a fixed order.
    *
    * @return \Drupal\media\MediaInterface|null
    *   The media object or NULL if no entities were found.
@@ -647,8 +647,8 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
    * Select static media items.
    *
    * @param string|null $bundle
-   *   The type of the media to return. If not provided - random type will be
-   *   returned.
+   *   The type of the media to return. If not provided - media items of all
+   *   types are used, in a fixed order.
    * @param int|null $count
    *   Number of medias to return. If none provided - all medias will be
    *   returned.
@@ -760,8 +760,8 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
    * Select a static file.
    *
    * @param string|null $extension
-   *   The extension of the file to return. If not provided - a file with a
-   *   random available extension will be returned.
+   *   The extension of the file to return. If not provided - files with any
+   *   extension are used, in a fixed order.
    *
    * @return \Drupal\file\FileInterface|null
    *   The file object or NULL if no entities were found.
@@ -783,8 +783,8 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
    * Select static files.
    *
    * @param string|null $extension
-   *   The extension of the file to return. If not provided - a file with a
-   *   random available extension will be returned.
+   *   The extension of the file to return. If not provided - files with any
+   *   extension are used, in a fixed order.
    * @param int|null $count
    *   Number of files to return. If none provided - all files will be returned.
    *
@@ -813,7 +813,7 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
    *   Extension without a leading dot to filter by.
    * @param int|null $count
    *   Optional number of items to return after filtering. If NULL - all
-   *   filtered-out items will be returned.
+   *   matching items will be returned.
    *
    * @return \Drupal\file\FileInterface[]
    *   Array of File objects filtered by the extension.
@@ -915,7 +915,7 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
    *   The field name.
    * @param int|null $count
    *   Optional values count to return. If NULL - all values will be returned.
-   *   If specified - this count of already randomised values will be returned.
+   *   If specified - this count of values in a fixed order will be returned.
    *
    * @return array<mixed>
    *   Array of allowed values.
@@ -1113,9 +1113,10 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
    *       'Subitem 1' => '/path-to-subitem1',
    *       'Subitem 2' => '/path-to-subitem2',
    *     ],
+   *   ],
    *   'Item2' => '/path-to-item2',
    * ];
-   * Menu::import('main-menu', $tree);
+   * GeneratedContentHelper::saveMenuTree('main', $tree);
    * @endcode
    *
    * @param string $menu_name
@@ -1297,7 +1298,7 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
    *   Bundle.
    *
    * @return \Drupal\Core\Entity\EntityInterface[]
-   *   Generated entities.
+   *   Entities that are not generated.
    */
   protected static function filterOutGeneratedContentEntities(array $entities, string $entity_type, ?string $bundle = NULL): array {
     $generated_entities = static::$repository->getEntities($entity_type, $bundle);
@@ -1357,9 +1358,9 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
    * @param array<mixed> $items
    *   Array of items to filter.
    * @param string $type
-   *   Type to filter by.
+   *   Item type. Part of the static offset key.
    * @param string|null $subtype
-   *   An optional sub-type to filter by.
+   *   An optional item sub-type. Part of the static offset key.
    * @param int|null $count
    *   Number of items to return. If NULL - all entities will be
    *   returned with previously used offsets.
@@ -1406,7 +1407,7 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
   }
 
   /**
-   * Set static entity offset.
+   * Get static offset.
    *
    * Note that offsets with different number of arguments are tracked
    * separately.
@@ -1425,7 +1426,7 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
   }
 
   /**
-   * Set static offset to a value.
+   * Advance static offset by a value.
    *
    * Note that this will further offset any existing offsets by an
    * $offset value.

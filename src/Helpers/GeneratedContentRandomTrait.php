@@ -43,7 +43,7 @@ trait GeneratedContentRandomTrait {
   }
 
   /**
-   * Generates a letter abbreviation.
+   * Generates an abbreviation of letters and digits.
    *
    * @param int $length
    *   Length of abbreviation.
@@ -85,7 +85,7 @@ trait GeneratedContentRandomTrait {
   }
 
   /**
-   * Generate random HTML paragraphs.
+   * Generate random HTML headings and paragraphs.
    *
    * @param int $min_paragraph_count
    *   Minimum number of paragraphs to generate.
@@ -95,7 +95,7 @@ trait GeneratedContentRandomTrait {
    *   Optional prefix to add to the very first heading.
    *
    * @return string
-   *   Paragraphs.
+   *   Headings and paragraphs.
    */
   public static function randomRichText(int $min_paragraph_count = 4, int $max_paragraph_count = 12, string $prefix = ''): string {
     $paragraphs = [];
@@ -166,7 +166,7 @@ trait GeneratedContentRandomTrait {
    * @param int $skew
    *   Amount to skew towards one of the values. FALSE is on the left of the
    *   skew line, and TRUE is on the right.
-   *   For example, ::bool(33), will have a probability 1/3 for FALSE and
+   *   For example, ::randomBool(33), will have a probability 1/3 for FALSE and
    *   2/3 for TRUE.
    *
    * @return bool
