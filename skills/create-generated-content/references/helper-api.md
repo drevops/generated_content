@@ -36,7 +36,7 @@ A singular pick returns `NULL` when it finds nothing, and a plural pick returns 
 | `randomPlainParagraph()` | A paragraph of plain text |
 | `randomHtmlParagraph()` | A paragraph wrapped in `<p>` |
 | `randomHtmlHeading(int $min_word_count, int $max_word_count, int $level, string $prefix)` | A heading tag. A `$level` of `0` picks a random level from 2 to 5 |
-| `randomRichText(int $min_paragraph_count, int $max_paragraph_count, string $prefix)` | Headings and paragraphs as HTML |
+| `randomRichText(int $min_paragraph_count, int $max_paragraph_count, string $prefix)` | Headings and paragraphs as HTML. Only the first heading gets the prefix |
 | `randomEmail(?string $domain)` | An email address |
 | `randomUrl(?string $domain)` | An absolute URL |
 | `randomUuid()` | A UUID |
@@ -59,7 +59,7 @@ A singular pick returns `NULL` when it finds nothing, and a plural pick returns 
 | `staticPlainParagraph()` | A paragraph of plain text |
 | `staticHtmlParagraph()` | A paragraph wrapped in `<p>` |
 | `staticHtmlHeading(int $words, int $level, string $prefix)` | A heading tag |
-| `staticRichText(int $paragraphs, string $prefix)` | Headings and paragraphs as HTML |
+| `staticRichText(int $paragraphs, string $prefix)` | Headings and paragraphs as HTML. Only the first heading gets the prefix |
 
 ## Files, trees and tokens
 

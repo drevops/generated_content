@@ -138,7 +138,7 @@ trait GeneratedContentStaticTrait {
     $content = [];
     for ($i = 1; $i <= $paragraphs; $i++) {
       if ($i % 2 !== 0) {
-        $content[] = static::staticHtmlHeading(5, $i === 1 ? 2 : 3, $prefix);
+        $content[] = static::staticHtmlHeading(5, $i === 1 ? 2 : 3, $i === 1 ? $prefix : '');
       }
       $content[] = static::staticHtmlParagraph();
     }

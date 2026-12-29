@@ -246,6 +246,30 @@ class GeneratedContentHelperStaticTest extends GeneratedContentKernelTestBase {
   }
 
   /**
+   * Test that staticRichText() adds the prefix to the first heading only.
+   */
+  public function testStaticRichTextPrefix(): void {
+    $helper = GeneratedContentHelper::getInstance();
+    $this->setExpectedStaticContent($helper, [
+      'word11 word12 word13 word14 word15',
+      'word21 word22 word23 word24 word25',
+      'word31 word32 word33 word34 word35',
+      'word41 word42 word43 word44 word45',
+    ]);
+
+    $content = '';
+    $content .= '<h2>custom_prefix word11 word12 word13 word14 word15</h2>' . PHP_EOL;
+    $content .= '<p>word21 word22 word23 word24 word25</p>' . PHP_EOL;
+    $content .= '<p>word31 word32 word33 word34 word35</p>' . PHP_EOL;
+    $content .= '<h3>word41 word42 word43 word44 word45</h3>' . PHP_EOL;
+    $content .= '<p>word11 word12 word13 word14 word15</p>' . PHP_EOL;
+    $content .= '<p>word21 word22 word23 word24 word25</p>' . PHP_EOL;
+    $content .= '<h3>word31 word32 word33 word34 word35</h3>' . PHP_EOL;
+    $content .= '<p>word41 word42 word43 word44 word45</p>';
+    $this->assertSame($content, $helper::staticRichText(5, 'custom_prefix '));
+  }
+
+  /**
    * Set expected static content.
    *
    * @param object $helper
