@@ -77,6 +77,36 @@ abstract class GeneratedContentKernelTestBase extends KernelTestBase {
   }
 
   /**
+   * Add tracking rows for entities that do not exist.
+   *
+   * Deleting an entity also deletes its tracking row, so the rows are written
+   * to the table directly.
+   *
+   * @param string $entity_type
+   *   Entity type ID.
+   * @param string $bundle
+   *   Bundle.
+   * @param int $count
+   *   Number of rows to add.
+   *
+   * @return string[]
+   *   IDs of the missing entities, keyed by ID.
+   */
+  protected function trackMissingEntities(string $entity_type, string $bundle, int $count): array {
+    $ids = [];
+
+    for ($i = 0; $i < $count; $i++) {
+      $id = (string) (1000 + $i);
+      $this->container->get('database')->insert('generated_content')->fields(['entity_type' => $entity_type, 'bundle' => $bundle, 'entity_id' => $id])->execute();
+      $ids[$id] = $id;
+    }
+
+    $this->assertSame([], $this->container->get('entity_type.manager')->getStorage($entity_type)->loadMultiple($ids));
+
+    return $ids;
+  }
+
+  /**
    * Assert that the given entities no longer exist in storage.
    *
    * @param string $entity_type

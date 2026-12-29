@@ -115,6 +115,28 @@ class GeneratedContentFormTest extends GeneratedContentKernelTestBase {
   }
 
   /**
+   * Tests that the created count leaves out entities that do not exist.
+   */
+  public function testBuildFormCountMissing(): void {
+    [$bundle_missing, $bundle_mixed] = $this->nodeTypes;
+
+    GeneratedContentRepository::getInstance()->addEntities($this->prepareNodes(2, [$bundle_mixed], TRUE));
+    $this->trackMissingEntities('node', $bundle_missing, 3);
+    $this->trackMissingEntities('node', $bundle_mixed, 1);
+
+    $repository = GeneratedContentRepository::getInstance()->reset();
+    self::setProtectedValue($repository, 'info', [
+      'node__' . $bundle_missing => self::infoItem('node', $bundle_missing, FALSE),
+      'node__' . $bundle_mixed => self::infoItem('node', $bundle_mixed, FALSE),
+    ]);
+
+    $built = $this->buildFormInstance()->buildForm([], new FormState());
+
+    $this->assertSame('0', $built['table']['node__' . $bundle_missing]['count']['#markup']);
+    $this->assertSame('2', $built['table']['node__' . $bundle_mixed]['count']['#markup']);
+  }
+
+  /**
    * Tests buildForm() adds a Total field only for configurable generators.
    */
   public function testBuildFormConfigurableTotal(): void {
