@@ -93,6 +93,7 @@ Sites enable it in development, staging and visual-regression environments, not 
 ### S5 Generator plugins and example submodules
 - paths: `src/Plugin/GeneratedContent/**`, `src/Attribute/**`, `modules/**`
 - reached by: P6 (code), P4 and P5 through the `total` configuration, P1 through the existing data that generators read, overwrite or delete
+- install: enabling an example submodule also installs `generated_content` and the core modules it lists; enabling modules is a P5 action, and generation on install follows I9
 - input: plugin definitions and `hook_generated_content_plugin_alter()`, the `total` configuration value, and the existing roles, users and files on the site
 - invariants:
   - I18 Only classes with the `#[GeneratedContent]` attribute under a module's `Plugin/GeneratedContent` namespace that implement `GeneratedContentPluginInterface` are registered. Enforced: `src/Plugin/GeneratedContent/GeneratedContentPluginManager.php` `__construct()`.
