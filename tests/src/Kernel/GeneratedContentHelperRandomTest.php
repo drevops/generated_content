@@ -501,10 +501,10 @@ class GeneratedContentHelperRandomTest extends GeneratedContentKernelTestBase {
     // 1,000,000,000,000.
     $results = [];
     for ($i = 0; $i < 300; $i++) {
-      $results[] = implode('', $helper::randomDisperse(['a', 'b', 'c'], ['Z']));
+      $results[] = implode('-', $helper::randomDisperse(['a', 'b', 'c'], ['Z']));
     }
 
-    $this->assertEqualsCanonicalizing(['Zabc', 'aZbc', 'abZc', 'abcZ'], array_values(array_unique($results)));
+    $this->assertEqualsCanonicalizing(['Z-a-b-c', 'a-Z-b-c', 'a-b-Z-c', 'a-b-c-Z'], array_values(array_unique($results)));
   }
 
   /**
