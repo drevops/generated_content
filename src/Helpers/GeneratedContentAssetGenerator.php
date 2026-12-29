@@ -422,7 +422,10 @@ class GeneratedContentAssetGenerator {
    * @param string $type
    *   File type.
    * @param array<mixed> $options
-   *   Array of options for this generator.
+   *   Array of options for this generator:
+   *   - index: (int) Position of the file in the list of available files,
+   *     starting from 0. A negative index selects the first file, and an index
+   *     past the end selects the last one. Defaults to 0.
    *
    * @return string
    *   Real path to generated file.
@@ -438,7 +441,7 @@ class GeneratedContentAssetGenerator {
       throw new \RuntimeException(sprintf('Unable to create a static asset: "%s" source asset type is not available.', $type));
     }
 
-    $index = max(0, min($options['index'], count($files)));
+    $index = max(0, min($options['index'], count($files) - 1));
 
     return $files[$index];
   }

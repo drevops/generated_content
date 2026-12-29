@@ -477,4 +477,50 @@ class GeneratedContentAssetGeneratorTest extends GeneratedContentKernelTestBase 
     // phpcs:enable Drupal.Arrays.Array.LongLineDeclaration
   }
 
+  /**
+   * Tests that generatorStaticFile() limits the index to the available files.
+   *
+   * @param string $type
+   *   Type.
+   * @param array<string, int> $options
+   *   Options.
+   * @param int $expected_position
+   *   Position of the expected source file in the list of assets.
+   *
+   * @throws \Exception
+   *
+   * @dataProvider dataProviderGeneratorStaticFileIndex
+   */
+  #[DataProvider('dataProviderGeneratorStaticFileIndex')]
+  public function testGeneratorStaticFileIndex(string $type, array $options, int $expected_position): void {
+    /** @var \Drupal\generated_content\Helpers\GeneratedContentAssetGenerator $generator */
+    $generator = $this->container->get('generated_content.asset_generator');
+
+    $file = $generator->generate($type, $options, $generator::GENERATE_TYPE_STATIC);
+
+    $this->assertFileEquals($generator->getAssets($type)[$expected_position], $file->getFileUri());
+  }
+
+  /**
+   * Data provider for testGeneratorStaticFileIndex().
+   *
+   * The module ships 3 PNG files with different content and 1 MP4 file.
+   *
+   * @return array<string, array{string, array<string, int>, int}>
+   *   Test data.
+   */
+  public static function dataProviderGeneratorStaticFileIndex(): array {
+    return [
+      'no index' => [GeneratedContentAssetGenerator::ASSET_TYPE_PNG, [], 0],
+      'far below the first file' => [GeneratedContentAssetGenerator::ASSET_TYPE_PNG, ['index' => -10], 0],
+      'just below the first file' => [GeneratedContentAssetGenerator::ASSET_TYPE_PNG, ['index' => -1], 0],
+      'first file' => [GeneratedContentAssetGenerator::ASSET_TYPE_PNG, ['index' => 0], 0],
+      'middle file' => [GeneratedContentAssetGenerator::ASSET_TYPE_PNG, ['index' => 1], 1],
+      'last file' => [GeneratedContentAssetGenerator::ASSET_TYPE_PNG, ['index' => 2], 2],
+      'equal to the number of files' => [GeneratedContentAssetGenerator::ASSET_TYPE_PNG, ['index' => 3], 2],
+      'far past the last file' => [GeneratedContentAssetGenerator::ASSET_TYPE_PNG, ['index' => 10], 2],
+      'single file, past the last file' => [GeneratedContentAssetGenerator::ASSET_TYPE_MP4, ['index' => 1], 0],
+    ];
+  }
+
 }
