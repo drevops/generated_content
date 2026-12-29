@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\Attributes\Group;
 use Drupal\generated_content\GeneratedContentRepository;
 use Drupal\generated_content\Helpers\GeneratedContentHelper;
+use Drupal\node\NodeInterface;
 
 /**
  * Tests node* helpers in GeneratedContentHelper class.
@@ -171,6 +172,34 @@ class GeneratedContentHelperNodeTest extends GeneratedContentKernelTestBase {
     $this->assertCount(3, array_intersect($this->replaceEntitiesWithIds($actual_nodes), $this->replaceEntitiesWithIds($nodes[$this->nodeTypes[1]])));
     $actual_nodes = $helper::randomRealNodes($this->nodeTypes[2], 20);
     $this->assertCount(5, array_intersect($this->replaceEntitiesWithIds($actual_nodes), $this->replaceEntitiesWithIds($nodes[$this->nodeTypes[2]])));
+  }
+
+  /**
+   * Tests that the helpers never pick a tracked node that does not exist.
+   */
+  public function testMissingNodes(): void {
+    [$bundle_missing, $bundle_filled] = $this->nodeTypes;
+
+    [$generated_node, $real_node] = array_values($this->prepareNodes(2, [$bundle_filled], TRUE));
+    GeneratedContentRepository::getInstance()->addEntities([$generated_node]);
+    $this->trackMissingEntities('node', $bundle_missing, 2);
+    GeneratedContentRepository::getInstance()->reset();
+
+    $helper = GeneratedContentHelper::getInstance();
+    $helper->reset();
+
+    $this->assertNull($helper::randomNode($bundle_missing));
+    $this->assertSame([], $helper::randomNodes($bundle_missing));
+    $this->assertNull($helper::staticNode($bundle_missing));
+    $this->assertSame([], $helper::staticNodes($bundle_missing));
+
+    foreach ([$helper::randomNodes(), $helper::staticNodes(), $helper::randomNodes($bundle_filled), $helper::staticNodes($bundle_filled)] as $nodes) {
+      $this->assertEquals([$generated_node->id()], array_map(fn(NodeInterface $node): int|string|null => $node->id(), array_values($nodes)));
+    }
+
+    $this->assertSame([], $helper::randomRealNodes($bundle_missing));
+    $this->assertEquals([$real_node->id()], array_keys($helper::randomRealNodes(NULL, NULL)));
+    $this->assertEquals([$real_node->id()], array_keys($helper::randomRealNodes($bundle_filled, NULL)));
   }
 
   /**

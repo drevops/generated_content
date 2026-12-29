@@ -379,7 +379,9 @@ class GeneratedContentRepository implements ContainerInjectionInterface {
    *   Load full entities or not.
    *
    * @return array<mixed>
-   *   Entities.
+   *   Entities, or tracked entity IDs when $load_entities is FALSE, keyed by
+   *   entity type, bundle and entity ID. A bundle whose tracked entities no
+   *   longer exist holds an empty array of entities.
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
@@ -403,12 +405,9 @@ class GeneratedContentRepository implements ContainerInjectionInterface {
     $entity_type_manager = $this->entityTypeManager;
     foreach ($result as $entity_type_id => $bundles) {
       foreach ($bundles as $bundle_id => $entity_ids) {
-        $loaded_entities = $entity_type_manager
+        $result[$entity_type_id][$bundle_id] = $entity_type_manager
           ->getStorage((string) $entity_type_id)
           ->loadMultiple($entity_ids);
-        if (!empty($loaded_entities)) {
-          $result[$entity_type_id][$bundle_id] = $loaded_entities;
-        }
       }
     }
 
@@ -476,7 +475,8 @@ class GeneratedContentRepository implements ContainerInjectionInterface {
    *   Flag to reset internal cache.
    *
    * @return array<mixed>
-   *   The list of entities.
+   *   The list of entities. Tracked entities that do not exist when the list is
+   *   loaded from the database are left out.
    */
   public function getEntities(?string $entity_type = NULL, ?string $bundle = NULL, bool $reset = FALSE): array {
     if ($this->entities === [] || $reset) {
