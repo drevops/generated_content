@@ -749,7 +749,11 @@ class GeneratedContentHelper implements ContainerInjectionInterface {
     /** @var \Drupal\file\FileInterface[] $files */
     $files = static::randomRealEntities('file');
 
-    return static::filterFilesByExtension($files, $extension, $count);
+    // Extension is not an entity bundle, so files are filtered by extension
+    // from the full set before the random pick.
+    $files = static::filterFilesByExtension($files, $extension);
+
+    return is_null($count) ? $files : array_values(static::randomArrayItems($files, max(0, $count)));
   }
 
   /**
