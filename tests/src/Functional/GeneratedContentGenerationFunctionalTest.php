@@ -314,4 +314,33 @@ class GeneratedContentGenerationFunctionalTest extends GeneratedContentFunctiona
     $this->assertInfoTableItems(0, 70, 10, 10, 10, 3, 10);
   }
 
+  /**
+   * Test that buttons do nothing when no selected generator is registered.
+   *
+   * @throws \Drupal\Core\Entity\EntityStorageException
+   * @throws \Behat\Mink\Exception\ResponseTextException
+   */
+  public function testUnregisteredSelection(): void {
+    $admin = $this->createUser([], NULL, TRUE);
+
+    $this->drupalLogin($admin);
+
+    $this->drupalGet('/admin/config/development/generated-content');
+    $this->submitForm(['table[file__file]' => TRUE], '▶ Generate');
+    $this->assertInfoTableItems(0, 70, 0, 0, 0, 0, 0);
+
+    $module_installer = $this->container->get('module_installer');
+
+    foreach (['▶ Generate', '✖ Delete', '⟳ Regenerate'] as $button) {
+      $module_installer->install(['generated_content_example2']);
+      $this->drupalGet('/admin/config/development/generated-content');
+      $module_installer->uninstall(['generated_content_example2']);
+
+      $this->submitForm(['table[node__page]' => TRUE, 'table[node__article]' => TRUE], $button);
+      $this->assertSession()->pageTextContains('The selected generators are no longer available. Nothing was generated or deleted.');
+      $this->assertSession()->pageTextNotContains('items processed');
+      $this->assertInfoTableItems(0, 70, 0, NULL, NULL, NULL, NULL);
+    }
+  }
+
 }

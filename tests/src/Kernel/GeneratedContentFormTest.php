@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Drupal\Core\Form\FormState;
+use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Render\Element;
 use Drupal\generated_content\Form\GeneratedContentForm;
 use Drupal\generated_content\GeneratedContentRepository;
@@ -300,6 +301,12 @@ class GeneratedContentFormTest extends GeneratedContentKernelTestBase {
         ['taxonomy_term__tags' => '3'],
         ['taxonomy_term__tags' => 3],
       ],
+      'unregistered row beside a registered row is skipped' => [
+        'delete', 'removeBatch',
+        ['node__removed' => 'node__removed', 'user__user' => 'user__user', 'taxonomy_term__tags' => 0],
+        [],
+        ['user__user' => NULL],
+      ],
       'missing totals value' => [
         'delete', 'removeBatch',
         ['taxonomy_term__tags' => 'taxonomy_term__tags'],
@@ -358,6 +365,49 @@ class GeneratedContentFormTest extends GeneratedContentKernelTestBase {
       'generate button calls createBatch' => ['generate', 'createBatch'],
       'delete button calls removeBatch' => ['delete', 'removeBatch'],
       'regenerate button calls regenerateBatch' => ['regenerate', 'regenerateBatch'],
+    ];
+  }
+
+  /**
+   * Tests submitForm() starts no batch when no selected row is registered.
+   *
+   * @param string $button
+   *   Triggering button name.
+   *
+   * @dataProvider dataProviderSubmitFormUnregisteredSelection
+   */
+  #[DataProvider('dataProviderSubmitFormUnregisteredSelection')]
+  public function testSubmitFormUnregisteredSelection(string $button): void {
+    $repository = $this->createMock(GeneratedContentRepository::class);
+    $repository->method('getInfo')->willReturn(['user__user' => self::infoItem('user', 'user', FALSE)]);
+    $repository->expects($this->never())->method('createBatch');
+    $repository->expects($this->never())->method('removeBatch');
+    $repository->expects($this->never())->method('regenerateBatch');
+
+    $form = new GeneratedContentForm($repository);
+
+    $form_state = new FormState();
+    $form_state->setValue('table', ['node__removed' => 'node__removed', 'media__removed' => 'media__removed', 'user__user' => 0]);
+    $form_state->setTriggeringElement(['#name' => $button]);
+
+    $form_array = [];
+    $form->submitForm($form_array, $form_state);
+
+    $warnings = $this->container->get('messenger')->messagesByType(MessengerInterface::TYPE_WARNING);
+    $this->assertSame(['The selected generators are no longer available. Nothing was generated or deleted.'], array_map(strval(...), $warnings));
+  }
+
+  /**
+   * Data provider for testSubmitFormUnregisteredSelection().
+   *
+   * @return array<string, array{string}>
+   *   Provider data.
+   */
+  public static function dataProviderSubmitFormUnregisteredSelection(): array {
+    return [
+      'generate' => ['generate'],
+      'delete' => ['delete'],
+      'regenerate' => ['regenerate'],
     ];
   }
 

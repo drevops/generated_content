@@ -183,6 +183,13 @@ class GeneratedContentForm extends FormBase implements ContainerInjectionInterfa
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     $info = array_values($this->collectSelectedInfo($form_state));
 
+    // The repository processes all generators when it receives an empty array.
+    if ($info === [] && $this->getSelectedRows($form_state) !== []) {
+      $this->messenger()->addWarning($this->t('The selected generators are no longer available. Nothing was generated or deleted.'));
+
+      return;
+    }
+
     $triggering_element = $form_state->getTriggeringElement();
     $button_name = $triggering_element['#name'];
     if ($button_name === 'generate') {
@@ -204,11 +211,12 @@ class GeneratedContentForm extends FormBase implements ContainerInjectionInterfa
    *
    * @return array<string, array<mixed>>
    *   Info items keyed by row key, in weight order. All items are returned
-   *   when no row is selected. Items of generators with a configurable total
-   *   carry the submitted value in '#total'.
+   *   when no row is selected, and none when no selected row names a registered
+   *   generator. Items of generators with a configurable total carry the
+   *   submitted value in '#total'.
    */
   protected function collectSelectedInfo(FormStateInterface $form_state): array {
-    $selected = array_filter((array) $form_state->getValue('table'));
+    $selected = $this->getSelectedRows($form_state);
     $totals = (array) $form_state->getValue('totals', []);
 
     $info = [];
@@ -226,6 +234,20 @@ class GeneratedContentForm extends FormBase implements ContainerInjectionInterfa
     }
 
     return $info;
+  }
+
+  /**
+   * Get the submitted table rows that are selected.
+   *
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   The form state.
+   *
+   * @return array<mixed>
+   *   Selected rows keyed by row key, including rows that name no registered
+   *   generator.
+   */
+  protected function getSelectedRows(FormStateInterface $form_state): array {
+    return array_filter((array) $form_state->getValue('table'));
   }
 
   /**
