@@ -82,7 +82,7 @@ Write into the module that already holds the site's generators. When there is no
 
 Write 1 plugin per entity type and bundle, in `src/Plugin/GeneratedContent/`, named `<EntityType><Bundle>.php` in UpperCamelCase, such as `NodeArticle.php` or `TaxonomyTermTopics.php`. When the bundle has the entity type's name, as `user` and `file` do, use the entity type alone: `User.php` and `File.php`. Each plugin:
 
-- has a `#[GeneratedContent]` attribute with a unique `id` (`<module>_<entity_type>_<bundle>`), the `entity_type`, the `bundle`, the `weight` from Step 4, `configurable_total: TRUE` and `helper:` naming the site's helper class. Leave `helper:` out when the site has no helper class
+- has a `#[GeneratedContent]` attribute with a unique `id` (`<module>_<entity_type>_<bundle>`), the `entity_type`, the `bundle`, the `weight` from Step 4, `configurable_total: TRUE` and `helper:` naming the site's helper class. Leave `helper:` out when the site has no helper class. Add `label: new TranslatableMarkup('...')` only when the user wants a name for the generator in the **Generator** column of the generation page
 - extends `GeneratedContentPluginBase` and reads its count with `$this->getTotal(<count>)`, where `<count>` is 20 in an autonomous build and the user's number in a manual one
 - fills every field of the bundle that a site would show, and every required field, with the values [references/field-values.md](references/field-values.md) gives for its type
 - sets a title or name that says what the item is and where it came from, such as `Demo article 3`, so editors can tell generated content from real content

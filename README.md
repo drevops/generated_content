@@ -156,7 +156,7 @@ The `#[GeneratedContent]` attribute takes these parameters:
 | `bundle` | Yes | None | Bundle the generator creates, such as `page`. |
 | `weight` | No | `0` | Run order. Generators with a lower weight run first. |
 | `tracking` | No | `TRUE` | If `TRUE`, the module records the generated entities in its tracking table. If `FALSE`, it keeps them in memory for the current run only, so **Delete** and **Regenerate** leave them in place. |
-| `label` | No | None | Label of the generator. |
+| `label` | No | None | Name of the generator, as a `TranslatableMarkup` object. The generation page shows it as plain text in a **Generator** column, which appears when at least 1 generator has a label. |
 | `helper` | No | `GeneratedContentHelper` | Helper class that `$this->helper` returns. A custom class extends `GeneratedContentHelper`. |
 | `configurable_total` | No | `FALSE` | If `TRUE`, the generation page shows a **Total** field for the generator. Set it only when `generate()` calls `$this->getTotal()`. |
 

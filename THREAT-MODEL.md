@@ -48,13 +48,14 @@ Sites enable it in development, staging and visual-regression environments, not 
 ### S1 Admin generation form
 - paths: `src/Form/**`, `src/GeneratedContentBatch.php`, `generated_content.routing.yml`, `generated_content.permissions.yml`, `generated_content.links.menu.yml`, `generated_content.libraries.yml`, `css/**`
 - reached by: P4; P1 only if the permission check fails
-- input: selected `table` row keys, `totals[<entity_type>__<bundle>]` values and the triggering button name
+- input: selected `table` row keys, `totals[<entity_type>__<bundle>]` values and the triggering button name; the `label` of each generator definition, which P6 sets
 - invariants:
   - I1 The route `/admin/config/development/generated-content` requires `generate content`, and the permission is `restrict access: TRUE`. Enforced: `generated_content.routing.yml` `_permission`, `generated_content.permissions.yml`.
   - I2 Submitted rows act only on generators returned by `GeneratedContentRepository::getInfo()`; a posted key that names no registered generator is ignored. When every selected row names an unregistered generator, no operation starts and the form shows a warning. An empty selection applies the button to all registered generators. Enforced: `src/Form/GeneratedContentForm.php` `collectSelectedInfo()`, `submitForm()`.
   - I3 A submitted total reaches a generator only when the generator declares `configurable_total`, and Generate and Regenerate reject a value that is not a whole number of 1 or more. Enforced: `src/Form/GeneratedContentForm.php` `validateForm()`, `collectSelectedInfo()`.
   - I4 Only the `generate`, `delete` and `regenerate` buttons start an operation. Enforced: `src/Form/GeneratedContentForm.php` `submitForm()`.
   - I5 Batch operations name only the fixed callbacks `GeneratedContentBatch::createSingle`, `removeSingle` and `finished`. Enforced: `src/GeneratedContentBatch.php` `set()`.
+  - I36 The form shows a generator label as escaped plain text. Enforced: `src/Form/GeneratedContentForm.php` `buildForm()`.
 - sinks: `batch_set()` that runs plugin `generate()`; `GeneratedContentRepository::removeSingle()` that deletes tracked entities
 
 ### S2 Drush command and batch service

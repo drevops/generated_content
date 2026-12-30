@@ -364,6 +364,7 @@ class GeneratedContentRepository implements ContainerInjectionInterface {
         '#configurable_total' => $definition['configurable_total'] ?? FALSE,
         '#weight' => $definition['weight'] ?? 0,
         '#module' => $definition['provider'],
+        '#label' => $definition['label'] ?? NULL,
       ];
     }
 

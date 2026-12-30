@@ -1,0 +1,9 @@
+name: Generated Content Label Test
+type: module
+description: Generators with and without a label, for tests.
+core_version_requirement: ^11.4 || ^12
+package: Testing
+dependencies:
+  - generated_content:generated_content
+  - drupal:node
+  - drupal:taxonomy
